@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>CERT.DEV v2.1 - AI 자격증 합격 도우미</title>
+  <title>CERT.DEV v2.2 - AI 자격증 합격 도우미</title>
   <style>
     :root {
       --bg-main: #0d1117;
@@ -352,14 +352,55 @@
       color: var(--accent-red);
     }
 
+    /* 오답 vs 정답 비교 해설 박스 */
     .explanation-box {
-      margin-top: 16px;
-      padding: 14px;
-      background: rgba(88, 166, 255, 0.1);
+      margin-top: 18px;
+      padding: 16px;
+      background: rgba(88, 166, 255, 0.08);
       border: 1px solid rgba(88, 166, 255, 0.3);
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
       display: none;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .compare-card {
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .compare-wrong {
+      background: rgba(248, 81, 73, 0.12);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+    }
+
+    .compare-wrong-title {
+      color: var(--accent-red);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .compare-right {
+      background: rgba(63, 185, 80, 0.12);
+      border: 1px solid rgba(63, 185, 80, 0.4);
+    }
+
+    .compare-right-title {
+      color: var(--accent-green);
+      font-weight: 700;
+      margin-bottom: 4px;
     }
 
     /* 오답노트 & 오답 다시 풀기 */
@@ -369,12 +410,13 @@
       border-left: 4px solid var(--accent-red);
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .wrong-q { font-weight: 700; margin-bottom: 8px; }
-    .wrong-ans { color: var(--accent-green); font-size: 0.9rem; margin-bottom: 6px; }
-    .wrong-exp { color: var(--text-sub); font-size: 0.85rem; }
+    .wrong-q { font-weight: 700; margin-bottom: 10px; font-size: 1rem; }
+    .wrong-user-choice { color: var(--accent-red); font-size: 0.88rem; margin-bottom: 4px; }
+    .wrong-ans { color: var(--accent-green); font-size: 0.88rem; margin-bottom: 8px; }
+    .wrong-exp { color: var(--text-sub); font-size: 0.85rem; background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
 
     .badge-count {
       background: var(--accent-red);
@@ -467,8 +509,8 @@
 <body>
   <div class="container">
     <header>
-      <div class="logo">💻 CERT.DEV <span>v2.1 RANDOM AI</span></div>
-      <div style="color: var(--text-sub); font-size: 0.85rem;">접속할 때마다 새로운 20문제 출제 · 오답 재도전 · AI 튜터</div>
+      <div class="logo">💻 CERT.DEV <span>v2.2 COMPARE AI</span></div>
+      <div style="color: var(--text-sub); font-size: 0.85rem;">오답·정답 1:1 개념 비교 · 랜덤 20제 · 오답 재도전 · AI 튜터</div>
     </header>
 
     <!-- 탭 버튼 -->
@@ -521,7 +563,7 @@
           <span id="todo-progress" style="font-size: 0.85rem; color: var(--accent-green);">0 / 0 완료</span>
         </div>
         <div class="todo-input-group">
-          <input type="text" id="todo-input" placeholder="예: 랜덤 기출 20문제 풀기, 오답노트 복습..." onkeypress="if(event.key==='Enter') addTodo()">
+          <input type="text" id="todo-input" placeholder="예: 랜덤 기출 20문제 풀고 오답 비교 해설 읽기..." onkeypress="if(event.key==='Enter') addTodo()">
           <button class="btn btn-primary" onclick="addTodo()" style="white-space: nowrap;">+ 추가</button>
         </div>
         <ul class="todo-list" id="todo-list"></ul>
@@ -534,7 +576,7 @@
         <div class="quiz-header">
           <div style="display:flex; align-items:center; gap:8px;">
             <span id="quiz-progress">문제 1 / 20</span>
-            <span class="random-badge">🔀 랜덤 문제 & 보기 셔플 적용</span>
+            <span class="random-badge">🔀 랜덤 문제 & 보기 셔플</span>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <span id="quiz-score" style="color: var(--accent-green); font-weight: 600;">현재 점수: 0점</span>
@@ -573,7 +615,7 @@
               <option value="2">정답: 3번 보기</option>
               <option value="3">정답: 4번 보기</option>
             </select>
-            <input type="text" id="new-exp" placeholder="간단한 해설을 입력하세요">
+            <input type="text" id="new-exp" placeholder="정답과 오답의 차이점/해설을 입력하세요">
           </div>
           <button class="btn btn-green" onclick="addCustomQuestion()">문제 은행에 추가하기</button>
         </div>
@@ -603,14 +645,14 @@
       <!-- 오답노트 목록 영역 -->
       <div class="card" id="wrong-list-card">
         <div class="card-title">
-          <span>🚨 자동 저장된 오답노트</span>
+          <span>🚨 자동 저장된 오답노트 (오답·정답 개념 비교)</span>
           <div style="display: flex; gap: 8px;">
             <button class="btn btn-purple" id="btn-start-retry" onclick="startRetryMode()" style="font-size: 0.82rem; padding: 6px 12px;">🔄 틀린 문제 다시 풀기</button>
             <button class="btn btn-red" onclick="clearWrongNotes()" style="font-size: 0.82rem; padding: 6px 10px;">전체 비우기</button>
           </div>
         </div>
         <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 16px;">
-          퀴즈에서 틀린 문제는 이곳에 자동으로 기록됩니다. <strong>[🔄 틀린 문제 다시 풀기]</strong>를 눌러 맞히면 자동으로 졸업 처리됩니다!
+          퀴즈에서 틀린 문제와 <strong>내가 고른 오답의 정의·정답 비교 내용</strong>이 자동 저장됩니다. <strong>[🔄 틀린 문제 다시 풀기]</strong>를 눌러 맞히면 졸업 처리됩니다!
         </p>
         <div id="wrong-list"></div>
       </div>
@@ -625,7 +667,7 @@
         </div>
         <div class="chat-container">
           <div class="chat-messages" id="chat-messages">
-            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV v2.1 AI 튜터</strong>입니다. 🤖✨<br><br>접속할 때마다 40개의 문제 은행에서 <strong>새로운 20문제와 섞인 보기</strong>를 출제해 드려요! 헷갈리는 개념이나 공부 꿀팁이 궁금하다면 무엇이든 질문해 주세요!</div>
+            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV v2.2 AI 튜터</strong>입니다. 🤖✨<br><br>문제를 틀렸을 때 <strong>내가 고른 오답의 정의와 정답의 차이점</strong>을 1:1로 비교해 드려요! 헷갈리는 개념이나 공부 꿀팁이 궁금하다면 언제든 질문해 주세요!</div>
           </div>
           <div class="quick-prompts">
             <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM의 차이가 뭐야?')">💡 RAM vs ROM 차이</button>
@@ -643,257 +685,496 @@
   </div>
 
   <script>
-    // 방대한 40문제 기출 문제 은행 (매번 접속할 때마다 여기서 20문제를 랜덤 추출 & 보기 셔플)
+    // 방대한 40문제 기출 문제 은행 (각 보기별 상세 정의 optionDefs 포함!)
     const defaultQuestionBank = [
       {
         q: "다음 중 컴퓨터의 중앙처리장치(CPU)를 구성하는 핵심 요소가 아닌 것은?",
         options: ["제어장치 (Control Unit)", "연산장치 (ALU)", "레지스터 (Register)", "보조기억장치 (SSD)"],
+        optionDefs: [
+          "CPU 내부에서 명령어를 해독하고 각 장치에 제어 신호를 보내는 핵심 구성 요소입니다.",
+          "CPU 내부에서 사칙연산과 논리연산을 실제로 수행하는 핵심 구성 요소입니다.",
+          "CPU 내부에 위치한 초고속 임시 기억공간으로, CPU의 핵심 구성 요소입니다.",
+          "CPU 외부에 위치하여 데이터를 영구적으로 저장하는 장치로, CPU 구성 요소가 아닙니다."
+        ],
         answer: 3,
-        exp: "CPU는 제어장치, 연산장치, 레지스터로 구성되며, SSD는 데이터를 영구 저장하는 보조기억장치입니다."
+        exp: "CPU는 제어장치·연산장치·레지스터로 이루어져 있으며, SSD는 외부 저장장치(보조기억장치)입니다."
       },
       {
         q: "전원이 꺼지면 저장된 내용이 모두 사라지는 휘발성 메모리는 무엇인가요?",
         options: ["ROM", "RAM", "HDD", "USB 메모리"],
+        optionDefs: [
+          "읽기 전용 메모리(Read Only Memory)로, 전원이 꺼져도 데이터가 지워지지 않는 비휘발성 메모리입니다.",
+          "임의 접근 메모리(Random Access Memory)로, 실행 중인 프로그램을 임시 저장하며 전원이 꺼지면 내용이 사라지는 휘발성 메모리입니다.",
+          "자기 디스크를 이용해 데이터를 영구 저장하는 비휘발성 보조기억장치입니다.",
+          "플래시 메모리를 이용해 데이터를 영구 보관하는 휴대용 비휘발성 저장장치입니다."
+        ],
         answer: 1,
-        exp: "RAM(Random Access Memory)은 전원이 차단되면 데이터가 지워지는 휘발성 주기억장치입니다."
+        exp: "RAM은 작업 속도가 빠르지만 전원이 차단되면 데이터가 소멸하는 휘발성 주기억장치입니다."
       },
       {
         q: "인터넷에서 웹 브라우저와 웹 서버 간에 하이퍼텍스트 문서를 전송하기 위해 사용하는 표준 프로토콜은?",
         options: ["FTP", "SMTP", "HTTP / HTTPS", "SSH"],
+        optionDefs: [
+          "File Transfer Protocol의 약자로, 네트워크를 통해 파일을 송수신할 때 사용하는 프로토콜입니다.",
+          "Simple Mail Transfer Protocol의 약자로, 인터넷에서 이메일을 발송(송신)할 때 사용하는 프로토콜입니다.",
+          "HyperText Transfer Protocol의 약자로, 웹 브라우저와 서버 간에 웹 페이지(HTML 등)를 주고받는 표준 프로토콜입니다.",
+          "Secure Shell의 약자로, 네트워크상의 다른 컴퓨터에 원격으로 안전하게 접속할 때 사용하는 프로토콜입니다."
+        ],
         answer: 2,
-        exp: "HTTP(HyperText Transfer Protocol)는 웹 데이터를 주고받기 위한 표준 통신 규약입니다."
+        exp: "웹 페이지(하이퍼텍스트) 통신에는 HTTP 및 암호화가 추가된 HTTPS를 사용합니다."
       },
       {
         q: "다음 중 운영체제(OS)의 주요 역할로 가장 거리가 먼 것은?",
         options: ["프로세스 관리", "메모리 할당 및 관리", "컴퓨터 부품의 물리적 조립", "입출력 장치 제어"],
+        optionDefs: [
+          "실행 중인 프로그램(프로세스)에 CPU 시간을 배분하고 상태를 관리하는 운영체제의 핵심 기능입니다.",
+          "각 프로그램이 사용할 주기억장치(RAM) 공간을 배정하고 회수하는 운영체제의 핵심 기능입니다.",
+          "하드웨어 부품을 본체에 장착하는 작업은 사람의 물리적 조립 과정이며, 소프트웨어인 운영체제의 역할이 아닙니다.",
+          "키보드, 마우스, 모니터, 프린터 등 주변장치와 시스템 간의 데이터 입출력을 제어하는 운영체제의 기능입니다."
+        ],
         answer: 2,
-        exp: "운영체제는 하드웨어와 사용자 사이에서 자원을 효율적으로 관리하는 시스템 소프트웨어입니다."
+        exp: "운영체제(Windows, macOS, Linux 등)는 하드웨어 자원을 효율적으로 관리하는 시스템 소프트웨어입니다."
       },
       {
         q: "데이터베이스에서 테이블의 각 행(가로줄)을 의미하며, 튜플(Tuple)이라고도 부르는 용어는?",
         options: ["속성 (Attribute)", "레코드 (Record)", "도메인 (Domain)", "스키마 (Schema)"],
+        optionDefs: [
+          "테이블의 세로줄(열, Column)을 의미하며 데이터의 특성을 나타냅니다.",
+          "테이블의 가로줄(행, Row)을 의미하며, 하나의 개체에 대한 실제 데이터 묶음(튜플)입니다.",
+          "하나의 속성(열)이 가질 수 있는 원자값들의 허용 범위를 뜻합니다.",
+          "데이터베이스의 전체적인 구조와 제약조건을 정의한 설계도입니다."
+        ],
         answer: 1,
-        exp: "관계형 데이터베이스에서 행(가로)은 레코드(튜플), 열(세로)은 필드(속성)라고 합니다."
+        exp: "가로줄(행)은 레코드(튜플), 세로줄(열)은 속성(필드)으로 명확히 구분해 기억해야 합니다."
       },
       {
         q: "CPU와 주기억장치(RAM) 사이에 위치하여 속도 차이를 줄여주는 고속 메모리는?",
         options: ["캐시 메모리 (Cache)", "가상 메모리 (Virtual)", "플래시 메모리 (Flash)", "자기 테이프"],
+        optionDefs: [
+          "CPU와 RAM 사이에 위치해 자주 쓰는 데이터를 미리 저장하여 속도 차이를 줄여주는 초고속 SRAM 기반 메모리입니다.",
+          "보조기억장치(HDD/SSD)의 일부를 RAM처럼 확장해 사용하는 메모리 관리 기법입니다.",
+          "전원이 없어도 데이터가 유지되는 비휘발성 메모리로, SSD나 USB에 주로 사용됩니다.",
+          "순차 접근 방식의 대용량 백업용 보조기억장치입니다."
+        ],
         answer: 0,
-        exp: "캐시 메모리는 빠른 CPU와 상대적으로 느린 RAM 사이의 병목현상을 줄여주는 초고속 메모리입니다."
+        exp: "캐시 메모리는 매우 빠른 CPU와 상대적으로 느린 RAM 사이의 병목 현상을 해결합니다."
       },
       {
         q: "관계형 데이터베이스에서 각 행(레코드)을 고유하게 식별할 수 있으며, 중복이나 NULL 값을 가질 수 없는 키는?",
         options: ["외래키 (Foreign Key)", "기본키 (Primary Key)", "후보키 (Candidate Key)", "대체키 (Alternate Key)"],
+        optionDefs: [
+          "다른 테이블의 기본키를 참조하여 두 테이블 간의 관계를 연결해 주는 키로, 중복과 NULL이 가능합니다.",
+          "테이블의 모든 레코드를 유일하게 식별하는 대표 키로, 중복 값과 빈 값(NULL)을 절대 가질 수 없습니다.",
+          "기본키가 될 수 있는 자격을 가진 모든 키들의 집합입니다.",
+          "후보키 중에서 기본키로 선택되지 못한 나머지 키들을 말합니다."
+        ],
         answer: 1,
-        exp: "기본키(Primary Key)는 테이블 내의 모든 레코드를 유일하게 구분하며 NULL 값을 허용하지 않습니다."
+        exp: "개체 무결성 제약조건에 따라 기본키(PK)는 유일성(중복 불가)과 최소성, 그리고 NOT NULL 조건을 만족해야 합니다."
       },
       {
         q: "데이터베이스에서 원하는 데이터를 조회(검색)할 때 사용하는 SQL 명령어는?",
         options: ["INSERT", "UPDATE", "DELETE", "SELECT"],
+        optionDefs: [
+          "테이블에 새로운 데이터 행(레코드)을 삽입(추가)할 때 사용하는 DML 명령어입니다.",
+          "테이블에 이미 저장된 기존 데이터의 값을 수정할 때 사용하는 DML 명령어입니다.",
+          "테이블에서 특정 조건에 맞는 데이터 행을 삭제할 때 사용하는 DML 명령어입니다.",
+          "테이블에서 원하는 조건의 데이터를 검색하여 조회할 때 사용하는 DML 명령어입니다."
+        ],
         answer: 3,
-        exp: "SELECT는 데이터 조회, INSERT는 삽입, UPDATE는 수정, DELETE는 삭제 명령어입니다."
+        exp: "SQL 데이터 조작어(DML)의 4대 명령어는 조회(SELECT), 삽입(INSERT), 수정(UPDATE), 삭제(DELETE)입니다."
       },
       {
         q: "다음 중 컴퓨터의 데이터 표현 단위 크기가 작은 것부터 큰 순서대로 올바르게 나열된 것은?",
         options: ["Bit → Byte → KB → MB → GB", "Byte → Bit → KB → GB → MB", "Bit → KB → Byte → MB → GB", "Byte → KB → Bit → MB → GB"],
+        optionDefs: [
+          "가장 작은 단위인 Bit(0 또는 1)에서 시작해 8Bit=1Byte, 이후 1024배씩 KB → MB → GB 순으로 커지는 올바른 순서입니다.",
+          "Byte(8비트)가 Bit(1비트)보다 크고, GB가 MB보다 크므로 순서가 잘못되었습니다.",
+          "KB(킬로바이트)는 Byte보다 1024배 큰 단위이므로 순서가 뒤바뀌었습니다.",
+          "Bit가 가장 작은 기본 단위이므로 맨 앞에 와야 합니다."
+        ],
         answer: 0,
-        exp: "1Byte = 8Bit이며, 이후 1024배씩 증가하여 KB → MB → GB → TB 순서로 커집니다."
+        exp: "데이터 단위는 Bit(비트) < Byte(바이트) < KB(킬로) < MB(메가) < GB(기가) < TB(테라) 순서입니다."
       },
       {
         q: "네트워크 통신 모델인 OSI 7계층 중 가장 최하위 계층으로, 전기적·물리적 신호 전송을 담당하는 계층은?",
         options: ["응용 계층 (Application)", "전송 계층 (Transport)", "네트워크 계층 (Network)", "물리 계층 (Physical)"],
+        optionDefs: [
+          "OSI 7계층 중 최상위(7계층)로, 사용자와 직접 상호작용하는 이메일·웹 브라우저 등의 서비스를 제공합니다.",
+          "OSI 4계층으로, 종단 간(End-to-End) 신뢰성 있는 데이터 전송(TCP/UDP)을 담당합니다.",
+          "OSI 3계층으로, IP 주소를 기반으로 목적지까지의 최적 경로(라우팅)를 찾아주는 계층입니다.",
+          "OSI 1계층(최하위)으로, 케이블·허브 등을 통해 0과 1의 비트를 전기적·광학적 신호로 변환해 전송합니다."
+        ],
         answer: 3,
-        exp: "OSI 7계층은 물리(1) - 데이터링크(2) - 네트워크(3) - 전송(4) - 세션(5) - 표현(6) - 응용(7) 계층으로 이루어집니다."
+        exp: "OSI 7계층은 하위(1)부터 상위(7)까지 물리-데이터링크-네트워크-전송-세션-표현-응용 계층 순입니다."
       },
       {
         q: "도메인 이름(예: www.google.com)을 컴퓨터가 이해할 수 있는 IP 주소로 변환해 주는 시스템은?",
         options: ["DHCP", "DNS", "ARP", "NAT"],
+        optionDefs: [
+          "Dynamic Host Configuration Protocol로, 네트워크에 접속한 기기에 IP 주소를 자동으로 할당해 주는 프로토콜입니다.",
+          "Domain Name System으로, 사람이 읽기 쉬운 영문 도메인 이름을 숫자로 된 IP 주소로 변환해 주는 시스템입니다.",
+          "Address Resolution Protocol로, 논리적인 IP 주소를 물리적인 MAC 주소로 변환해 주는 프로토콜입니다.",
+          "Network Address Translation으로, 사설 IP 주소를 공인 IP 주소로 변환해 주는 기술입니다."
+        ],
         answer: 1,
-        exp: "DNS(Domain Name System)는 사람이 읽기 쉬운 도메인 주소를 숫자로 된 IP 주소로 바꿔줍니다."
+        exp: "DNS는 인터넷의 전화번호부 역할을 하며, 도메인 이름과 IP 주소를 서로 매핑해 줍니다."
       },
       {
         q: "스프레드시트(엑셀)에서 지정한 조건을 만족하는 셀의 개수를 구하는 함수는?",
         options: ["SUMIF", "AVERAGEIF", "COUNTIF", "VLOOKUP"],
+        optionDefs: [
+          "지정한 조건을 만족하는 셀들의 '합계'를 구하는 함수입니다.",
+          "지정한 조건을 만족하는 셀들의 '평균'을 구하는 함수입니다.",
+          "지정한 범위 내에서 특정 조건을 만족하는 셀의 '개수'를 세어주는 함수입니다.",
+          "표의 첫 번째 열에서 특정 값을 찾은 뒤, 같은 행에 있는 지정된 열의 데이터를 찾아오는 함수입니다."
+        ],
         answer: 2,
-        exp: "COUNTIF(범위, 조건)는 특정 조건에 맞는 셀의 개수를 세어주는 함수입니다."
+        exp: "개수를 셀 때는 COUNT, 조건부 개수는 COUNTIF, 조건부 합계는 SUMIF를 사용합니다."
       },
       {
         q: "다음 중 악성 소프트웨어(Malware)의 일종으로, 사용자의 파일을 암호화한 뒤 복호화 대가로 금전을 요구하는 공격은?",
         options: ["피싱 (Phishing)", "랜섬웨어 (Ransomware)", "스니핑 (Sniffing)", "디도스 (DDoS)"],
+        optionDefs: [
+          "신뢰할 수 있는 기관을 사칭한 가짜 사이트나 메일로 개인정보와 비밀번호를 낚아채는 사기 수법입니다.",
+          "몸값(Ransom)과 소프트웨어(Software)의 합성어로, PC의 중요 파일을 암호화해 인질로 잡고 금전을 요구하는 악성코드입니다.",
+          "네트워크상에서 오가는 데이터 패킷을 몰래 엿듣고 가로채는 도청 공격 기법입니다.",
+          "수많은 좀비 PC를 동원해 특정 서버에 대량의 트래픽을 보내 마비시키는 서비스 거부 공격입니다."
+        ],
         answer: 1,
-        exp: "랜섬웨어(Ransom + Software)는 시스템을 잠그거나 데이터를 암호화해 몸값을 요구하는 악성코드입니다."
+        exp: "랜섬웨어는 파일을 암호화하여 사용 불능 상태로 만든 뒤 금전을 요구하는 것이 핵심 특징입니다."
       },
       {
         q: "자료구조 중 가장 나중에 들어온 데이터가 가장 먼저 나가는 후입선출(LIFO) 방식의 구조는?",
         options: ["큐 (Queue)", "스택 (Stack)", "트리 (Tree)", "그래프 (Graph)"],
+        optionDefs: [
+          "먼저 들어온 데이터가 먼저 나가는 선입선출(FIFO) 방식의 자료구조입니다.",
+          "가장 나중에 삽입된 데이터가 가장 먼저 삭제되는 후입선출(LIFO) 방식의 자료구조입니다.",
+          "노드와 간선으로 이루어진 계층적 비선형 자료구조(예: 폴더 구조)입니다.",
+          "정점(Vertex)과 간선(Edge)으로 연결된 네트워크 형태의 비선형 자료구조입니다."
+        ],
         answer: 1,
-        exp: "스택(Stack)은 접시를 쌓아 올리는 것과 같은 후입선출(LIFO) 구조이며, 큐(Queue)는 선입선출(FIFO)입니다."
+        exp: "스택(Stack)은 입구와 출구가 하나뿐이라 마지막에 넣은 것(Last-In)이 먼저 나옵니다(First-Out)."
       },
       {
         q: "부팅 시 하드웨어를 점검하고 운영체제를 주기억장치에 불러오는 역할을 하며, ROM에 저장된 프로그램은?",
         options: ["컴파일러 (Compiler)", "바이오스 (BIOS)", "디바이스 드라이버", "백신 프로그램"],
+        optionDefs: [
+          "고급 프로그래밍 언어로 작성된 소스 코드를 기계어로 일괄 번역해 주는 프로그램입니다.",
+          "전원을 켰을 때 가장 먼저 실행되어 하드웨어 이상 유무(POST)를 점검하고 OS를 부팅시키는 펌웨어입니다.",
+          "운영체제가 그래픽카드, 프린터 등 특정 하드웨어 장치를 인식하고 제어할 수 있게 해주는 소프트웨어입니다.",
+          "컴퓨터 바이러스나 악성코드를 탐지하고 치료하는 보안 유틸리티입니다."
+        ],
         answer: 1,
-        exp: "BIOS(Basic Input/Output System)는 컴퓨터 전원을 켰을 때 가장 먼저 실행되어 하드웨어를 초기화합니다."
+        exp: "BIOS는 메인보드의 ROM에 저장되어 있어 전원이 꺼져도 유지되며 부팅 과정을 총괄합니다."
       },
       {
         q: "보조기억장치의 일부 공간을 마치 주기억장치(RAM)처럼 확장하여 사용할 수 있게 해주는 메모리 관리 기법은?",
         options: ["가상 메모리 (Virtual Memory)", "버퍼 메모리 (Buffer)", "플래시 메모리 (Flash)", "레지스터 (Register)"],
+        optionDefs: [
+          "보조기억장치(HDD/SSD)의 일부를 주기억장치(RAM)처럼 사용하여 실제 RAM 용량보다 큰 프로그램을 실행하는 기법입니다.",
+          "데이터를 한 곳에서 다른 곳으로 전송하는 동안 일시적으로 데이터를 보관하는 임시 메모리 영역입니다.",
+          "전기적으로 데이터를 지우고 다시 쓸 수 있는 비휘발성 반도체 메모리입니다.",
+          "CPU 내부에서 연산 중인 데이터를 임시로 저장하는 가장 빠른 기억장치입니다."
+        ],
         answer: 0,
-        exp: "가상 메모리는 실제 RAM 용량보다 큰 프로그램을 실행할 수 있도록 디스크 일부를 메모리처럼 활용하는 기법입니다."
+        exp: "가상 메모리는 물리적 RAM의 용량 한계를 극복하기 위해 디스크 공간을 메모리로 활용합니다."
       },
       {
         q: "소프트웨어 저작권과 관련하여, 일정 기간 무료로 사용해 본 뒤 계속 사용하려면 비용을 지불해야 하는 소프트웨어는?",
         options: ["프리웨어 (Freeware)", "셰어웨어 (Shareware)", "오픈소스 (Open Source)", "퍼블릭 도메인"],
+        optionDefs: [
+          "개발자가 무료로 배포하여 기간이나 기능 제한 없이 자유롭게 사용할 수 있는 소프트웨어입니다.",
+          "구매 전 미리 체험해 볼 수 있도록 사용 기간이나 일부 기능에 제한을 두고 배포하는 상용 소프트웨어입니다.",
+          "소스 코드가 공개되어 있어 누구나 자유롭게 수정하고 재배포할 수 있는 소프트웨어입니다.",
+          "저작권이 소멸되었거나 저작권자가 권리를 포기하여 누구나 아무 조건 없이 쓸 수 있는 소프트웨어입니다."
+        ],
         answer: 1,
-        exp: "셰어웨어는 기능이나 사용 기간에 제한을 두고 배포하는 소프트웨어로, 정식 사용을 위해 구매가 필요합니다."
+        exp: "프리웨어는 완전 무료, 셰어웨어는 맛보기(기간/기능 제한) 후 유료 구매 방식입니다."
       },
       {
         q: "하나의 물리적 네트워크 안에서 IP 주소를 효율적으로 나누어 쓰기 위해 네트워크 부분과 호스트 부분을 구분하는 값은?",
         options: ["게이트웨이 (Gateway)", "서브넷 마스크 (Subnet Mask)", "MAC 주소", "포트 번호 (Port)"],
+        optionDefs: [
+          "서로 다른 통신망이나 프로토콜을 사용하는 네트워크 간에 데이터를 주고받기 위한 관문 역할을 하는 장비입니다.",
+          "IP 주소에서 네트워크 영역과 호스트 영역을 구분하기 위해 사용하는 32비트 값(예: 255.255.255.0)입니다.",
+          "랜카드(NIC)에 제조사로부터 부여된 48비트의 고유한 물리적 하드웨어 주소입니다.",
+          "컴퓨터 내에서 실행 중인 특정 프로그램(프로세스)을 식별하기 위한 논리적 통로 번호(예: HTTP 80번)입니다."
+        ],
         answer: 1,
-        exp: "서브넷 마스크는 IP 주소에서 네트워크 영역과 호스트 영역을 구분하기 위해 사용됩니다."
+        exp: "서브넷 마스크를 IP 주소와 AND 연산하면 해당 기기가 속한 네트워크 주소를 알 수 있습니다."
       },
       {
         q: "웹 페이지의 뼈대(구조)를 만드는 마크업 언어는 HTML이고, 웹 페이지의 디자인과 스타일을 담당하는 언어는?",
         options: ["SQL", "CSS", "Python", "C++"],
+        optionDefs: [
+          "Structured Query Language로, 데이터베이스에서 데이터를 관리하고 조회하기 위한 언어입니다.",
+          "Cascading Style Sheets로, HTML 문서의 색상, 글꼴, 여백, 레이아웃 등 시각적 디자인을 꾸미는 언어입니다.",
+          "간결한 문법으로 인공지능, 데이터 분석, 웹 개발 등에 널리 쓰이는 범용 프로그래밍 언어입니다.",
+          "객체지향 프로그래밍을 지원하는 고성능 시스템/게임 개발용 프로그래밍 언어입니다."
+        ],
         answer: 1,
-        exp: "CSS(Cascading Style Sheets)는 HTML로 작성된 문서의 색상, 크기, 레이아웃 등 스타일을 꾸며줍니다."
+        exp: "웹 개발의 3요소는 구조(HTML), 디자인(CSS), 동적 기능(JavaScript)입니다."
       },
       {
         q: "프로그래밍에서 소스 코드를 한 줄씩 읽어가며 바로 실행하는 번역기는 무엇인가요?",
         options: ["컴파일러 (Compiler)", "인터프리터 (Interpreter)", "어셈블러 (Assembler)", "링커 (Linker)"],
+        optionDefs: [
+          "전체 소스 코드를 한꺼번에 기계어로 번역해 실행 파일을 생성하는 번역기(예: C, C++)입니다.",
+          "소스 코드를 한 줄씩 읽어들이면서 즉시 번역하고 실행하는 방식의 번역기(예: Python, JavaScript)입니다.",
+          "저급 언어인 어셈블리어를 기계어로 번역해 주는 프로그램입니다.",
+          "컴파일된 여러 목적 파일과 라이브러리를 하나로 묶어 실행 가능한 파일로 연결해 주는 프로그램입니다."
+        ],
         answer: 1,
-        exp: "인터프리터(예: Python, JavaScript)는 코드를 한 줄씩 번역해 실행하며, 컴파일러(예: C, C++)는 전체를 한 번에 번역합니다."
+        exp: "인터프리터는 별도의 실행 파일을 만들지 않고 한 줄씩 즉시 실행하므로 수정과 테스트가 빠릅니다."
       },
-      // 추가 20문제 (총 40문제 풀 구성)
       {
         q: "인터넷 상에서 이메일을 발송할 때 사용되는 표준 전송 프로토콜은 무엇인가요?",
         options: ["POP3", "IMAP", "SMTP", "SNMP"],
+        optionDefs: [
+          "메일 서버에 도착한 이메일을 사용자 기기로 다운로드하여 수신할 때 사용하는 프로토콜입니다.",
+          "메일 서버와 동기화하여 여러 기기에서 이메일을 확인하고 수신할 때 사용하는 프로토콜입니다.",
+          "Simple Mail Transfer Protocol로, 작성한 이메일을 메일 서버로 보낼 때(송신) 사용하는 표준 프로토콜입니다.",
+          "Simple Network Management Protocol로, 네트워크 장비들의 상태를 모니터링하고 관리하는 프로토콜입니다."
+        ],
         answer: 2,
-        exp: "SMTP는 이메일을 보낼 때(송신) 사용하는 프로토콜이며, POP3와 IMAP은 메일을 받을 때(수신) 사용합니다."
+        exp: "이메일 송신(보내기)은 SMTP, 이메일 수신(받기)은 POP3 또는 IMAP을 사용합니다."
       },
       {
         q: "이진수 1010(2)을 십진수로 변환하면 얼마인가요?",
         options: ["8", "10", "12", "14"],
+        optionDefs: [
+          "이진수로 1000(2)에 해당하는 값입니다.",
+          "1×2³(8) + 0×2²(0) + 1×2¹(2) + 0×2⁰(0) = 10으로 올바른 변환 값입니다.",
+          "이진수로 1100(2)에 해당하는 값입니다.",
+          "이진수로 1110(2)에 해당하는 값입니다."
+        ],
         answer: 1,
-        exp: "1×8 + 0×4 + 1×2 + 0×1 = 8 + 2 = 10입니다."
+        exp: "이진수 각 자릿값(8, 4, 2, 1) 중 1이 있는 자리인 8과 2를 더하면 10이 됩니다."
       },
       {
         q: "스프레드시트(엑셀)에서 수식을 복사할 때 행과 열이 변하지 않도록 고정하는 참조 방식은?",
         options: ["상대 참조 (A1)", "절대 참조 ($A$1)", "혼합 참조 ($A1)", "3차원 참조"],
+        optionDefs: [
+          "수식을 복사하는 위치에 따라 참조하는 셀의 행과 열 주소가 자동으로 바뀌는 기본 참조 방식입니다.",
+          "열 문자와 행 숫자 앞에 모두 '$' 기호를 붙여 수식을 어디로 복사해도 항상 같은 셀을 가리키는 방식입니다.",
+          "행 또는 열 중 한쪽에만 '$'를 붙여 한쪽만 고정하고 나머지는 변하게 하는 방식입니다.",
+          "여러 워크시트에 걸쳐 동일한 위치의 셀 범위를 함께 참조하는 방식입니다."
+        ],
         answer: 1,
-        exp: "열 이름과 행 번호 앞에 모두 '$' 기호를 붙인 $A$1 형태가 절대 참조입니다."
+        exp: "키보드에서 [F4] 키를 누르면 상대 참조(A1)가 절대 참조($A$1)로 빠르게 전환됩니다."
       },
       {
         q: "네트워크 보안 장치로, 외부의 불법적인 침입을 차단하고 내부 네트워크를 보호하는 시스템은?",
         options: ["라우터 (Router)", "방화벽 (Firewall)", "허브 (Hub)", "리피터 (Repeater)"],
+        optionDefs: [
+          "서로 다른 네트워크를 연결하고 데이터 패킷의 최적 전송 경로를 설정해 주는 네트워크 장비입니다.",
+          "미리 설정된 보안 정책에 따라 외부의 비인가 접근을 차단하고 내부망을 보호하는 네트워크 보안 시스템입니다.",
+          "여러 대의 컴퓨터를 연결해 데이터를 모든 포트에 브로드캐스트 방식으로 전달하는 네트워크 분배 장비입니다.",
+          "전송 거리가 길어져 약해진 전기적 신호를 증폭하여 재전송해 주는 물리 계층 장비입니다."
+        ],
         answer: 1,
-        exp: "방화벽(Firewall)은 미리 정의된 보안 규칙에 따라 외부와 내부 간의 네트워크 트래픽을 통제하고 차단합니다."
+        exp: "방화벽(Firewall)은 불필요한 포트나 의심스러운 외부 트래픽을 걸러내는 1차 보안 관문입니다."
       },
       {
         q: "관계형 데이터베이스에서 두 테이블을 연결하기 위해 다른 테이블의 기본키(PK)를 참조하는 속성은?",
         options: ["후보키 (Candidate Key)", "외래키 (Foreign Key)", "슈퍼키 (Super Key)", "대체키 (Alternate Key)"],
+        optionDefs: [
+          "테이블에서 각 행을 유일하게 식별할 수 있는 최소한의 속성 집합입니다.",
+          "한 테이블의 속성이 다른 테이블의 기본키(Primary Key)를 참조하여 두 테이블을 연결하는 키입니다.",
+          "유일성은 만족하지만 최소성은 만족하지 못하는 속성들의 집합입니다.",
+          "후보키 중 기본키로 선정되지 않은 나머지 키를 의미합니다."
+        ],
         answer: 1,
-        exp: "외래키(Foreign Key)는 한 테이블의 필드가 다른 테이블의 기본키를 참조하여 관계를 맺도록 합니다."
+        exp: "외래키(FK)는 테이블 간의 참조 무결성을 유지하며 관계를 맺어주는 연결고리 역할을 합니다."
       },
       {
         q: "데이터 전송 시 수신 측에서 오류를 검출할 수 있도록 전송 데이터에 추가하는 1비트의 검사 비트는?",
         options: ["패리티 비트 (Parity Bit)", "스톱 비트 (Stop Bit)", "스타트 비트 (Start Bit)", "부호 비트 (Sign Bit)"],
+        optionDefs: [
+          "전송 데이터 내 '1'의 개수를 짝수 또는 홀수로 맞추기 위해 추가하는 1비트의 오류 검출용 비트입니다.",
+          "비동기식 데이터 전송에서 한 문자의 전송이 끝났음을 알리기 위해 붙이는 비트입니다.",
+          "비동기식 데이터 전송에서 데이터 전송의 시작을 알리기 위해 맨 앞에 붙이는 비트입니다.",
+          "이진수 표현에서 양수(0)와 음수(1)를 구분하기 위해 최상위(MSB)에 두는 비트입니다."
+        ],
         answer: 0,
-        exp: "패리티 비트는 데이터 블록 내 1의 개수를 짝수 또는 홀수로 맞추어 전송 중 오류 발생 여부를 확인합니다."
+        exp: "패리티 비트는 가장 단순한 오류 검출 방식으로, 1비트 오류는 감지할 수 있지만 오류 수정 기능은 없습니다."
       },
       {
         q: "IPv4 주소는 총 몇 비트로 구성되어 있나요?",
         options: ["16비트", "32비트", "64비트", "128비트"],
+        optionDefs: [
+          "IPv4 주소의 절반 크기로, IP 주소 전체 길이가 아닙니다.",
+          "8비트(1옥텟)씩 4부분으로 나뉘어 점(.)으로 구분되는 총 32비트 주소 체계(IPv4)입니다.",
+          "IPv4와 IPv6 사이의 중간 크기로, 표준 IP 주소 비트 수가 아닙니다.",
+          "IPv4의 주소 고갈 문제를 해결하기 위해 등장한 차세대 주소 체계인 IPv6의 비트 수입니다."
+        ],
         answer: 1,
-        exp: "IPv4는 8비트씩 4부분으로 나뉜 총 32비트 주소 체계이며, IPv6는 128비트로 구성됩니다."
+        exp: "IPv4는 32비트(약 43억 개 주소), 차세대 IPv6는 128비트(사실상 무한대 주소)로 구성됩니다."
       },
       {
         q: "컴퓨터 그래픽에서 확대해도 이미지가 깨지지 않고 매끄럽게 표현되는 방식은?",
         options: ["비트맵 (Bitmap) 방식", "벡터 (Vector) 방식", "래스터 (Raster) 방식", "픽셀 (Pixel) 방식"],
+        optionDefs: [
+          "수많은 점(픽셀)의 격자로 이미지를 표현하는 방식으로, 크게 확대하면 테두리가 계단처럼 깨지는 현상이 발생합니다.",
+          "점과 선을 연결하는 수학적 방정식(좌표)으로 이미지를 그려, 아무리 확대해도 깨지지 않고 매끄러운 방식입니다.",
+          "비트맵 방식과 같은 의미로, 픽셀 격자 기반의 이미지 표현 방식을 뜻합니다.",
+          "이미지를 구성하는 가장 작은 사각형 점 단위를 의미합니다."
+        ],
         answer: 1,
-        exp: "벡터(Vector) 방식은 점과 선의 수학적 방정식으로 그림을 표현하므로 확대해도 계단 현상이 생기지 않습니다."
+        exp: "사진 편집에는 비트맵(포토샵), 로고나 일러스트 디자인에는 벡터(일러스트레이터) 방식이 주로 쓰입니다."
       },
       {
         q: "다음 중 데이터베이스 관리 시스템(DBMS)의 필수 기능 3가지에 해당하지 않는 것은?",
         options: ["정의 기능 (Definition)", "조작 기능 (Manipulation)", "제어 기능 (Control)", "번역 기능 (Translation)"],
+        optionDefs: [
+          "데이터의 타입과 구조, 제약조건을 명세하는 DBMS의 3대 필수 기능 중 하나입니다.",
+          "사용자가 데이터를 검색·삽입·수정·삭제할 수 있도록 인터페이스를 제공하는 DBMS의 필수 기능입니다.",
+          "데이터의 무결성 유지, 보안, 병행 제어를 담당하는 DBMS의 필수 기능입니다.",
+          "프로그래밍 언어의 소스 코드를 기계어로 바꾸는 컴파일러의 기능이며, DBMS의 3대 필수 기능이 아닙니다."
+        ],
         answer: 3,
-        exp: "DBMS의 3대 필수 기능은 정의(DDL), 조작(DML), 제어(DCL) 기능입니다."
+        exp: "DBMS의 3대 필수 기능은 '정의(DDL) - 조작(DML) - 제어(DCL)' 세 가지입니다."
       },
       {
         q: "자료구조 중 먼저 들어온 데이터가 먼저 나가는 선입선출(FIFO) 방식의 구조는?",
         options: ["스택 (Stack)", "큐 (Queue)", "힙 (Heap)", "데크 (Deque)"],
+        optionDefs: [
+          "가장 나중에 들어온 데이터가 가장 먼저 나가는 후입선출(LIFO) 구조입니다.",
+          "가장 먼저 삽입된 데이터가 가장 먼저 삭제되는 선입선출(FIFO) 방식의 자료구조입니다.",
+          "최댓값이나 최솟값을 빠르게 찾아내기 위해 고안된 완전 이진 트리 기반 자료구조입니다.",
+          "Double-Ended Queue의 약자로, 양쪽 끝에서 모두 삽입과 삭제가 가능한 자료구조입니다."
+        ],
         answer: 1,
-        exp: "큐(Queue)는 줄 서기와 같이 먼저 입력된 데이터가 먼저 출력되는 선입선출(FIFO) 구조입니다."
+        exp: "큐(Queue)는 은행 번호표나 프린터 인쇄 대기열처럼 먼저 들어온 작업이 먼저 처리됩니다."
       },
       {
         q: "하드디스크에 단편화되어 흩어져 있는 파일 조각들을 연속된 공간으로 모아 속도를 향상시키는 유틸리티는?",
         options: ["디스크 정리", "디스크 조각 모음 (최적화)", "디스크 포맷", "디스크 파티션"],
+        optionDefs: [
+          "임시 파일, 휴지통 등 불필요한 파일을 삭제하여 저장 공간을 확보하는 유틸리티입니다.",
+          "디스크에 흩어진 파일 조각들을 연속된 위치로 재배치하여 읽기/쓰기 속도를 높이는 유틸리티입니다.",
+          "저장장치를 초기화하고 파일 시스템을 새로 구성하여 모든 데이터를 지우는 작업입니다.",
+          "하나의 물리적 하드디스크를 여러 개의 논리적 드라이브(C:, D: 등)로 나누는 작업입니다."
+        ],
         answer: 1,
-        exp: "디스크 조각 모음은 분산 저장된 데이터를 연속적으로 재배치하여 읽기/쓰기 성능을 높여줍니다."
+        exp: "디스크 정리는 '용량 확보', 디스크 조각 모음은 '접근 속도 향상'이 목적입니다."
       },
       {
         q: "웹 서버에 대량의 트래픽을 한꺼번에 발생시켜 정상적인 서비스를 마비시키는 사이버 공격은?",
         options: ["트로이 목마", "디도스 (DDoS)", "키로거 (Keylogger)", "스파이웨어 (Spyware)"],
+        optionDefs: [
+          "정상적인 유용한 프로그램으로 위장해 사용자가 직접 설치하게 만든 뒤 악성 행위를 하는 프로그램입니다.",
+          "분산 서비스 거부 공격으로, 수많은 좀비 PC가 동시에 특정 서버에 접속을 폭주시켜 시스템을 마비시키는 공격입니다.",
+          "사용자가 키보드로 입력하는 모든 키 값을 몰래 기록하여 비밀번호 등을 탈취하는 악성코드입니다.",
+          "사용자 동의 없이 설치되어 개인정보나 검색 습관 등을 몰래 수집해 외부로 전송하는 소프트웨어입니다."
+        ],
         answer: 1,
-        exp: "DDoS(분산 서비스 거부 공격)는 수많은 좀비 PC를 이용해 목표 서버에 과부하를 일으키는 공격입니다."
+        exp: "DDoS는 여러 대의 공격자(분산)가 서버의 처리 한계를 초과하는 트래픽을 쏟아붓는 공격입니다."
       },
       {
         q: "운영체제에서 CPU를 할당받을 수 있는 실행 중인 프로그램의 단위를 무엇이라 하나요?",
         options: ["프로세스 (Process)", "레지스터 (Register)", "프로토콜 (Protocol)", "컴파일러 (Compiler)"],
+        optionDefs: [
+          "디스크에 저장되어 있던 프로그램이 메모리에 적재되어 운영체제로부터 자원을 할당받아 실행 중인 작업 단위입니다.",
+          "CPU 내부에 있는 초고속 소용량 기억장치입니다.",
+          "네트워크에서 기기 간에 데이터를 주고받기 위해 정해놓은 통신 규약(약속)입니다.",
+          "소스 코드를 기계어로 번역해 주는 언어 번역 프로그램입니다."
+        ],
         answer: 0,
-        exp: "프로세스(Process)는 보조기억장치에 저장된 프로그램이 메모리에 올라와 CPU에 의해 실행 중인 상태입니다."
+        exp: "저장장치에 가만히 있는 파일은 '프로그램', 메모리에 올라와 실행 중인 상태가 '프로세스'입니다."
       },
       {
         q: "유명 기관이나 금융회사를 사칭한 이메일·문자를 보내 개인정보나 비밀번호를 탈취하는 기법은?",
         options: ["피싱 (Phishing)", "백도어 (Backdoor)", "웜 (Worm)", "애드웨어 (Adware)"],
+        optionDefs: [
+          "개인정보(Private Data)와 낚시(Fishing)의 합성어로, 기관을 사칭한 메시지·가짜 웹페이지로 정보를 훔치는 기법입니다.",
+          "정상적인 인증 절차를 우회하여 시스템에 몰래 접근할 수 있도록 만들어 놓은 비밀 통로입니다.",
+          "숙주 파일 없이 스스로를 복제하며 네트워크를 통해 다른 컴퓨터로 전파되는 악성코드입니다.",
+          "프로그램 실행 시 자동으로 광고 배너나 팝업을 띄우는 소프트웨어입니다."
+        ],
         answer: 0,
-        exp: "피싱(Phishing)은 신뢰할 수 있는 기관인 것처럼 속여 개인정보 및 금융정보를 낚아채는 사기 기법입니다."
+        exp: "피싱은 사회공학적 기법을 이용해 사용자가 스스로 가짜 사이트에 정보를 입력하도록 속입니다."
       },
       {
         q: "인터넷 통신에서 신뢰성 있는 연결 지향형 전송을 보장하며, 흐름 제어와 오류 제어를 수행하는 프로토콜은?",
         options: ["UDP", "TCP", "IP", "ICMP"],
+        optionDefs: [
+          "비연결형 프로토콜로, 전송 확인 절차가 없어 신뢰성은 낮지만 실시간 스트리밍처럼 빠른 전송에 유리합니다.",
+          "연결 지향형 프로토콜로, 3-Way Handshaking을 통해 연결을 맺고 데이터의 정확한 순서와 전달을 보장합니다.",
+          "네트워크 계층에서 패킷의 주소를 지정하고 목적지까지 경로를 찾아 전달하는 비연결형 프로토콜입니다.",
+          "네트워크 통신 중 발생하는 오류 메시지나 상태 정보를 알려주는 제어 프로토콜(예: ping 명령어)입니다."
+        ],
         answer: 1,
-        exp: "TCP는 연결형 프로토콜로 데이터의 정확한 전달을 보장하며, UDP는 비연결형으로 빠른 스트리밍 등에 쓰입니다."
+        exp: "정확성이 중요하면 TCP(웹, 파일전송), 실시간 속도가 중요하면 UDP(영상통화, 게임)를 사용합니다."
       },
       {
         q: "데이터베이스에서 테이블의 구조를 생성(CREATE), 변경(ALTER), 삭제(DROP)할 때 사용하는 언어는?",
         options: ["데이터 정의어 (DDL)", "데이터 조작어 (DML)", "데이터 제어어 (DCL)", "질의어 (Query)"],
+        optionDefs: [
+          "테이블이나 스키마의 뼈대 구조를 생성(CREATE), 수정(ALTER), 삭제(DROP)할 때 사용하는 언어입니다.",
+          "테이블 안의 실제 데이터를 조회(SELECT), 삽입(INSERT), 수정(UPDATE), 삭제(DELETE)하는 언어입니다.",
+          "데이터의 보안, 권한 부여(GRANT), 권한 회수(REVOKE), 트랜잭션 제어를 담당하는 언어입니다.",
+          "데이터베이스에 필요한 정보를 요청하기 위해 작성하는 모든 질문 문장을 포괄적으로 부르는 말입니다."
+        ],
         answer: 0,
-        exp: "DDL(Data Definition Language)은 데이터베이스 스키마나 테이블 구조를 정의할 때 사용합니다."
+        exp: "그릇(테이블 구조)을 만드는 것은 DDL, 그릇 안에 음식을 담고 빼는 것은 DML입니다."
       },
       {
         q: "여러 대의 컴퓨터나 서버를 인터넷으로 연결하여 언제 어디서나 필요한 IT 자원을 빌려 쓰는 컴퓨팅 기술은?",
         options: ["클라우드 컴퓨팅 (Cloud Computing)", "임베디드 시스템", "그리드 컴퓨팅", "양자 컴퓨팅"],
+        optionDefs: [
+          "인터넷상의 중앙 서버에 저장된 IT 자원(서버, 스토리지, SW)을 필요한 만큼 빌려 쓰고 비용을 내는 기술입니다.",
+          "가전제품, 자동차 등 특정 기기 내부에 탑재되어 정해진 기능만을 수행하도록 설계된 전용 컴퓨터 시스템입니다.",
+          "지리적으로 분산된 여러 대의 컴퓨터를 초고속 네트워크로 묶어 하나의 슈퍼컴퓨터처럼 병렬 연산하는 기술입니다.",
+          "양자역학의 중첩·얽힘 현상을 이용해 기존 컴퓨터보다 압도적으로 빠른 연산을 수행하는 차세대 컴퓨팅 기술입니다."
+        ],
         answer: 0,
-        exp: "클라우드 컴퓨팅은 서버, 스토리지, 소프트웨어 등을 직접 구축하지 않고 인터넷을 통해 빌려 쓰는 기술입니다."
+        exp: "구글 드라이브, 네이버 MYBOX, AWS 등이 대표적인 클라우드 컴퓨팅 서비스입니다."
       },
       {
         q: "단축키 [Ctrl] + [Shift] + [Esc]를 눌렀을 때 Windows에서 바로 실행되는 도구는?",
         options: ["제어판", "작업 관리자", "파일 탐색기", "명령 프롬프트"],
+        optionDefs: [
+          "Windows의 시스템 설정, 프로그램 제거, 장치 관리 등을 설정하는 관리 도구입니다.",
+          "현재 실행 중인 프로세스, CPU·메모리 점유율 확인 및 응답 없는 프로그램 강제 종료를 수행하는 작업 관리자입니다.",
+          "단축키 [Windows 로고 키] + [E]를 눌렀을 때 실행되는 폴더 및 파일 관리 도구입니다.",
+          "텍스트 명령어를 입력하여 시스템을 제어하는 CLI 환경 도구(cmd)입니다."
+        ],
         answer: 1,
-        exp: "Ctrl + Shift + Esc는 실행 중인 앱과 CPU/메모리 점유율을 확인하는 작업 관리자를 즉시 열어줍니다."
+        exp: "프로그램이 멈췄을 때 Ctrl + Shift + Esc를 누르면 곧바로 작업 관리자를 열 수 있습니다."
       },
       {
         q: "네트워크에서 데이터 패킷이 목적지까지 가는 최적의 경로를 찾아주는 장비는?",
         options: ["허브 (Hub)", "라우터 (Router)", "리피터 (Repeater)", "브리지 (Bridge)"],
+        optionDefs: [
+          "물리 계층 장비로, 여러 회선을 하나로 연결해 들어온 데이터를 모든 연결 기기에 그대로 전달합니다.",
+          "네트워크 계층(3계층) 장비로, IP 주소를 분석해 서로 다른 네트워크 간 최적의 전송 경로(라우팅)를 결정합니다.",
+          "물리 계층 장비로, 감쇠된 전송 신호를 증폭하여 전송 거리를 연장해 줍니다.",
+          "데이터링크 계층(2계층) 장비로, MAC 주소를 기반으로 두 개의 근거리 통신망(LAN)을 연결해 줍니다."
+        ],
         answer: 1,
-        exp: "라우터(Router)는 서로 다른 네트워크를 연결하고 최적의 데이터 전송 경로(라우팅)를 결정합니다."
+        exp: "경로 선택(Routing) 기능이 있는 3계층 핵심 장비는 라우터(Router)입니다."
       },
       {
         q: "정보보안의 3대 핵심 요소(CIA)에 해당하지 않는 것은?",
         options: ["기밀성 (Confidentiality)", "무결성 (Integrity)", "가용성 (Availability)", "휘발성 (Volatility)"],
+        optionDefs: [
+          "허가된 사용자만 정보에 접근할 수 있도록 보호하는 정보보안 3대 요소 중 하나입니다.",
+          "정보가 인가되지 않은 방법에 의해 무단으로 변경·훼손되지 않고 정확성을 유지하는 보안 요소입니다.",
+          "인가된 사용자가 필요할 때 언제든지 정보 시스템에 접근하여 사용할 수 있도록 보장하는 보안 요소입니다.",
+          "전원이 꺼지면 데이터가 사라지는 RAM의 물리적 특성을 뜻하며, 정보보안 3대 요소가 아닙니다."
+        ],
         answer: 3,
-        exp: "정보보안의 3대 요소는 기밀성(인가자만 접근), 무결성(데이터 변조 방지), 가용성(필요시 언제든 사용 가능)입니다."
+        exp: "정보보안의 3대 원칙(CIA)은 기밀성(Confidentiality), 무결성(Integrity), 가용성(Availability)입니다."
       }
     ];
 
     // 전체 문제 은행 로드 (사용자 추가 문제 포함)
-    let questionBank = JSON.parse(localStorage.getItem('cert_bank_v21')) || defaultQuestionBank;
-    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v21')) || [];
-    let todos = JSON.parse(localStorage.getItem('cert_todos_v21')) || [
+    let questionBank = JSON.parse(localStorage.getItem('cert_bank_v22')) || defaultQuestionBank;
+    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v22')) || [];
+    let todos = JSON.parse(localStorage.getItem('cert_todos_v22')) || [
       { text: "목표 자격증 시험 일정 등록하기", done: false },
-      { text: "랜덤 기출 20문제 풀고 오답노트 확인하기", done: false }
+      { text: "랜덤 기출 20문제 풀고 오답 vs 정답 비교 해설 읽기", done: false }
     ];
 
     // 현재 회차의 랜덤 20문제 세션
@@ -908,7 +1189,7 @@
     let retryAnswered = false;
 
     // 타이머 변수
-    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v21')) || 0;
+    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v22')) || 0;
     let timerInterval = null;
 
     // 배열 무작위 셔플 함수 (Fisher-Yates 알고리즘)
@@ -921,16 +1202,19 @@
       return copy;
     }
 
-    // 개별 문제의 1~4번 보기 순서를 무작위로 섞으면서 정답 인덱스도 자동 추적
+    // 개별 문제의 1~4번 보기와 각 보기의 정의(optionDefs)를 함께 무작위로 섞음
     function shuffleQuestionOptions(qObj) {
+      const defs = qObj.optionDefs || qObj.options.map(() => "해당 보기는 문제의 조건과 일치하지 않는 개념입니다.");
       const indexedOptions = qObj.options.map((text, idx) => ({
         text,
+        def: defs[idx],
         isCorrect: idx === qObj.answer
       }));
       const shuffled = shuffleArray(indexedOptions);
       return {
         q: qObj.q,
         options: shuffled.map(item => item.text),
+        optionDefs: shuffled.map(item => item.def),
         answer: shuffled.findIndex(item => item.isCorrect),
         exp: qObj.exp
       };
@@ -957,7 +1241,7 @@
       loadDDay();
       renderTodos();
       updateTimerDisplay();
-      generateNewQuizSession(false); // 매번 접속할 때마다 새로운 20문제 생성!
+      generateNewQuizSession(false);
       renderWrongNotes();
     };
 
@@ -983,12 +1267,12 @@
         alert("자격증 이름과 시험 날짜를 모두 입력해 주세요!");
         return;
       }
-      localStorage.setItem('cert_dday_info_v21', JSON.stringify({ name, date }));
+      localStorage.setItem('cert_dday_info_v22', JSON.stringify({ name, date }));
       loadDDay();
     }
 
     function loadDDay() {
-      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v21'));
+      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v22'));
       if (!saved) return;
 
       document.getElementById('display-cert-name').innerText = saved.name;
@@ -1029,7 +1313,7 @@
       if (timerInterval) return;
       timerInterval = setInterval(() => {
         timerSeconds++;
-        localStorage.setItem('cert_timer_v21', timerSeconds);
+        localStorage.setItem('cert_timer_v22', timerSeconds);
         updateTimerDisplay();
       }, 1000);
     }
@@ -1042,7 +1326,7 @@
     function resetTimer() {
       pauseTimer();
       timerSeconds = 0;
-      localStorage.setItem('cert_timer_v21', 0);
+      localStorage.setItem('cert_timer_v22', 0);
       updateTimerDisplay();
     }
 
@@ -1067,7 +1351,7 @@
       });
 
       document.getElementById('todo-progress').innerText = `${doneCount} / ${todos.length} 완료`;
-      localStorage.setItem('cert_todos_v21', JSON.stringify(todos));
+      localStorage.setItem('cert_todos_v22', JSON.stringify(todos));
     }
 
     function addTodo() {
@@ -1089,6 +1373,50 @@
       renderTodos();
     }
 
+    // 해설 HTML 생성기 (틀렸을 때 오답 정의 vs 정답 정의 비교 표시!)
+    function buildExplanationHtml(currentQ, selectedIdx, isRetry = false) {
+      const isCorrect = selectedIdx === currentQ.answer;
+      const correctText = currentQ.options[currentQ.answer];
+      const correctDef = currentQ.optionDefs ? currentQ.optionDefs[currentQ.answer] : currentQ.exp;
+
+      if (isCorrect) {
+        const prefix = isRetry 
+          ? `<div style="color:var(--accent-green); font-weight:700; margin-bottom:6px;">🎓 정답입니다! 오답노트에서 자동으로 졸업했습니다!</div>`
+          : `<div style="color:var(--accent-green); font-weight:700; margin-bottom:6px;">🎉 정답입니다! 정확하게 알고 계시네요!</div>`;
+        return `
+          ${prefix}
+          <div class="compare-card compare-right" style="margin-top:8px;">
+            <div class="compare-right-title">✅ 정답 정의: ${escapeHtml(correctText)}</div>
+            <div>${escapeHtml(correctDef)}</div>
+          </div>
+          <div style="margin-top:10px; color:var(--text-sub); font-size:0.86rem;">💡 <strong>핵심 요약:</strong> ${escapeHtml(currentQ.exp)}</div>
+        `;
+      } else {
+        const wrongText = currentQ.options[selectedIdx];
+        const wrongDef = currentQ.optionDefs ? currentQ.optionDefs[selectedIdx] : "문제에서 요구하는 조건과 다른 개념입니다.";
+        const headerMsg = isRetry
+          ? `<div style="color:var(--accent-red); font-weight:700; margin-bottom:4px;">😅 아쉽네요! 선택한 오답과 정답의 차이를 비교해 보세요.</div>`
+          : `<div style="color:var(--accent-red); font-weight:700; margin-bottom:4px;">❌ 오답입니다! 내가 고른 답과 정답의 정의를 비교해 보세요.</div>`;
+
+        return `
+          ${headerMsg}
+          <div class="compare-grid">
+            <div class="compare-card compare-wrong">
+              <div class="compare-wrong-title">❌ 내가 고른 답: ${escapeHtml(wrongText)}</div>
+              <div>${escapeHtml(wrongDef)}</div>
+            </div>
+            <div class="compare-card compare-right">
+              <div class="compare-right-title">✅ 실제 정답: ${escapeHtml(correctText)}</div>
+              <div>${escapeHtml(correctDef)}</div>
+            </div>
+          </div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); color:var(--text-main); font-size:0.88rem;">
+            💡 <strong>차이점 핵심 정리:</strong> ${escapeHtml(currentQ.exp)}
+          </div>
+        `;
+      }
+    }
+
     // 퀴즈 기능
     function renderQuestion() {
       answered = false;
@@ -1097,7 +1425,7 @@
 
       if (currentIdx >= activeQuestions.length) {
         document.getElementById('quiz-progress').innerText = `퀴즈 완료!`;
-        document.getElementById('question-text').innerHTML = `🎉 이번 회차 ${activeQuestions.length}문제를 모두 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${activeQuestions.length}점 (틀린 문제는 오답노트에 저장되었습니다)</span>`;
+        document.getElementById('question-text').innerHTML = `🎉 이번 회차 ${activeQuestions.length}문제를 모두 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${activeQuestions.length}점 (틀린 문제는 오답·정답 비교 내용과 함께 오답노트에 저장되었습니다)</span>`;
         document.getElementById('options-container').innerHTML = `
           <button class="btn btn-primary" onclick="generateNewQuizSession(false)" style="width:100%; padding:14px; margin-bottom:8px;">🔀 새로운 랜덤 20문제 도전하기</button>
           <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%; padding:14px;">🚨 틀린 문제만 바로 복습하기</button>
@@ -1137,11 +1465,11 @@
       } else {
         btnEl.classList.add('wrong');
         buttons[currentQ.answer].classList.add('correct');
-        saveWrongNote(currentQ);
+        saveWrongNote(currentQ, selectedIdx);
       }
 
       const expBox = document.getElementById('explanation-box');
-      expBox.innerHTML = `<strong>💡 해설:</strong> ${escapeHtml(currentQ.exp)}`;
+      expBox.innerHTML = buildExplanationHtml(currentQ, selectedIdx, false);
       expBox.style.display = 'block';
       document.getElementById('next-btn').style.display = 'inline-block';
     }
@@ -1158,29 +1486,45 @@
       const o3 = document.getElementById('new-opt3').value.trim();
       const o4 = document.getElementById('new-opt4').value.trim();
       const ans = parseInt(document.getElementById('new-ans').value);
-      const exp = document.getElementById('new-exp').value.trim() || "해설이 등록되지 않았습니다.";
+      const exp = document.getElementById('new-exp').value.trim() || "사용자가 직접 등록한 문제의 핵심 해설입니다.";
 
       if (!q || !o1 || !o2 || !o3 || !o4) {
         alert("문제와 4개의 보기를 모두 입력해 주세요!");
         return;
       }
 
-      questionBank.push({ q, options: [o1, o2, o3, o4], answer: ans, exp });
-      localStorage.setItem('cert_bank_v21', JSON.stringify(questionBank));
+      const options = [o1, o2, o3, o4];
+      const optionDefs = options.map((opt, idx) => 
+        idx === ans 
+          ? `이 문제의 정답으로, ${exp}` 
+          : `'${opt}'은(는) 문제의 조건에 해당하지 않는 오답 보기입니다.`
+      );
+
+      questionBank.push({ q, options, optionDefs, answer: ans, exp });
+      localStorage.setItem('cert_bank_v22', JSON.stringify(questionBank));
       document.getElementById('pool-count').innerText = `전체 문제 은행: ${questionBank.length}문제 보유`;
 
       ['new-q', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
       alert(`새 문제가 문제 은행에 추가되었습니다! (현재 총 ${questionBank.length}문제 보유)`);
     }
 
-    // 오답노트 관리 및 다시 풀기 기능
-    function saveWrongNote(qObj) {
-      const exists = wrongNotes.some(item => item.q === qObj.q);
-      if (!exists) {
-        wrongNotes.unshift(qObj);
-        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
-        renderWrongNotes();
+    // 오답노트 관리 (사용자가 고른 오답 정보까지 함께 저장)
+    function saveWrongNote(qObj, userSelectedIdx) {
+      const wrongData = {
+        ...qObj,
+        userWrongText: qObj.options[userSelectedIdx],
+        userWrongDef: qObj.optionDefs ? qObj.optionDefs[userSelectedIdx] : "",
+        correctDef: qObj.optionDefs ? qObj.optionDefs[qObj.answer] : qObj.exp
+      };
+
+      const existingIdx = wrongNotes.findIndex(item => item.q === qObj.q);
+      if (existingIdx !== -1) {
+        wrongNotes[existingIdx] = wrongData; // 최근 틀린 선택지로 업데이트
+      } else {
+        wrongNotes.unshift(wrongData);
       }
+      localStorage.setItem('cert_wrong_v22', JSON.stringify(wrongNotes));
+      renderWrongNotes();
     }
 
     function renderWrongNotes() {
@@ -1196,13 +1540,18 @@
       wrongNotes.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'wrong-card';
+        const wrongInfoHtml = item.userWrongText 
+          ? `<div class="wrong-user-choice">❌ 내가 고른 오답: <strong>${escapeHtml(item.userWrongText)}</strong> ${item.userWrongDef ? `— ${escapeHtml(item.userWrongDef)}` : ''}</div>`
+          : '';
+
         div.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div class="wrong-q">Q. ${escapeHtml(item.q)}</div>
             <button class="btn btn-outline" onclick="deleteWrongNote(${idx})" style="padding:4px 8px; font-size:0.75rem; white-space:nowrap;">암기 완료 ✕</button>
           </div>
-          <div class="wrong-ans">✔ 정답: ${escapeHtml(item.options[item.answer])}</div>
-          <div class="wrong-exp">💡 ${escapeHtml(item.exp)}</div>
+          ${wrongInfoHtml}
+          <div class="wrong-ans">✅ 실제 정답: <strong>${escapeHtml(item.options[item.answer])}</strong> ${item.correctDef ? `— ${escapeHtml(item.correctDef)}` : ''}</div>
+          <div class="wrong-exp">💡 <strong>핵심 비교:</strong> ${escapeHtml(item.exp)}</div>
         `;
         listEl.appendChild(div);
       });
@@ -1210,7 +1559,7 @@
 
     function deleteWrongNote(idx) {
       wrongNotes.splice(idx, 1);
-      localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
+      localStorage.setItem('cert_wrong_v22', JSON.stringify(wrongNotes));
       renderWrongNotes();
     }
 
@@ -1218,12 +1567,12 @@
       if (wrongNotes.length === 0) return;
       if (confirm("오답노트를 모두 비우시겠습니까?")) {
         wrongNotes = [];
-        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v22', JSON.stringify(wrongNotes));
         renderWrongNotes();
       }
     }
 
-    // 오답 다시 풀기 모드 시작 (오답도 순서와 보기를 랜덤으로 섞어서 출제!)
+    // 오답 다시 풀기 모드 시작
     function startRetryMode() {
       if (wrongNotes.length === 0) {
         alert("다시 풀 오답 문제가 없습니다! 먼저 퀴즈를 풀어보세요 😊");
@@ -1284,16 +1633,15 @@
       if (selectedIdx === currentQ.answer) {
         btnEl.classList.add('correct');
         wrongNotes = wrongNotes.filter(item => item.q !== currentQ.q);
-        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v22', JSON.stringify(wrongNotes));
         document.getElementById('wrong-badge').innerText = wrongNotes.length;
-
-        expBox.innerHTML = `<strong>🎓 정답입니다! 오답노트에서 졸업했습니다!</strong><br>💡 ${escapeHtml(currentQ.exp)}`;
       } else {
         btnEl.classList.add('wrong');
         buttons[currentQ.answer].classList.add('correct');
-        expBox.innerHTML = `<strong>😅 아쉽네요! 오답노트에 남겨둘게요.</strong><br>💡 ${escapeHtml(currentQ.exp)}`;
+        saveWrongNote(currentQ, selectedIdx);
       }
 
+      expBox.innerHTML = buildExplanationHtml(currentQ, selectedIdx, true);
       expBox.style.display = 'block';
       document.getElementById('retry-next-btn').style.display = 'inline-block';
     }
@@ -1308,10 +1656,14 @@
       if (currentIdx >= activeQuestions.length) return;
       const currentQ = activeQuestions[currentIdx];
       switchTab('ai');
-      const query = `"${currentQ.q}" 이 문제의 핵심 개념과 정답이 왜 "${currentQ.options[currentQ.answer]}"인지 쉽게 설명해줘!`;
+      const query = `"${currentQ.q}" 이 문제의 보기들 정의와 정답이 왜 "${currentQ.options[currentQ.answer]}"인지 비교해서 설명해줘!`;
       addChatMessage(query, 'user');
       setTimeout(() => {
-        const reply = `📌 **문제 핵심 해설입니다!**\n\n질문하신 문제의 정답은 **[${currentQ.options[currentQ.answer]}]** 입니다.\n\n💡 **이해하기 쉬운 설명:**\n${currentQ.exp}\n\n시험에서는 보기 문장을 살짝 바꾸어 출제하는 경우가 많으니, 정답 키워드와 해설을 꼭 함께 기억해 두세요! 더 궁금한 용어가 있다면 물어봐 주세요 😊`;
+        let defsSummary = currentQ.options.map((opt, idx) => 
+          `${idx === currentQ.answer ? '✅ [정답]' : '• [보기]'} **${opt}**: ${currentQ.optionDefs ? currentQ.optionDefs[idx] : ''}`
+        ).join('\n');
+
+        const reply = `📌 **문제 보기별 개념 완벽 비교입니다!**\n\n${defsSummary}\n\n💡 **핵심 정리:**\n${currentQ.exp}`;
         addChatMessage(reply, 'ai');
       }, 450);
     }
@@ -1369,7 +1721,7 @@
         return "📚 **스택(Stack) vs 큐(Queue)**\n\n• **스택 (LIFO - 후입선출):** 프링글스 통처럼 나중에 넣은 데이터가 가장 먼저 나옵니다. (예: 브라우저 뒤로가기)\n• **큐 (FIFO - 선입선출):** 맛집 줄서기처럼 먼저 들어온 데이터가 가장 먼저 나옵니다. (예: 프린터 인쇄 대기열)";
       }
       if (q.includes('공부법') || q.includes('합격') || q.includes('팁') || q.includes('어떻게')) {
-        return "🔥 **자격증 단기 합격 3단계 황금 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 이론서만 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 랜덤 20문제를 풀며 어떤 개념이 자주 나오는지 감을 잡으세요.\n2️⃣ **오답노트 집중 공략:** 맞힌 문제는 과감히 넘어가고, [오답노트]에 쌓인 문제만 3번 반복해서 졸업시키세요.\n3️⃣ **순공 타이머 활용:** 하루 30분이라도 타이머를 켜고 스마트폰 알림을 끈 채 몰입해 보세요!";
+        return "🔥 **자격증 단기 합격 3단계 황금 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 이론서만 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 랜덤 20문제를 풀며 어떤 개념이 자주 나오는지 감을 잡으세요.\n2️⃣ **오답 vs 정답 비교 학습:** 틀렸을 때 내가 고른 보기가 왜 틀렸는지 정의를 확인하고, [오답노트]에서 다시 풀어 졸업시키세요.\n3️⃣ **순공 타이머 활용:** 하루 30분이라도 타이머를 켜고 스마트폰 알림을 끈 채 몰입해 보세요!";
       }
       if (q.includes('동기부여') || q.includes('힘들') || q.includes('싫어') || q.includes('응원')) {
         return "💪 **할 수 있어요! 지금 이 순간이 합격으로 가는 과정입니다!**\n\n자격증 공부는 '완벽하게 다 맞히는 시험'이 아니라 **'합격 기준점만 넘기면 되는 게임'**이에요! 오늘 푼 문제 하나, 오답노트에서 지운 문제 하나가 합격 확률을 1%씩 높이고 있습니다. 물 한 잔 마시고 딱 10분만 더 집중해 볼까요? 화이팅! 🚀✨";
