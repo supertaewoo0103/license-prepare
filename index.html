@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>CERT.DEV v2.0 - AI 자격증 합격 도우미</title>
+  <title>CERT.DEV v2.1 - AI 자격증 합격 도우미</title>
   <style>
     :root {
       --bg-main: #0d1117;
@@ -293,6 +293,17 @@
       margin-bottom: 16px;
       color: var(--text-sub);
       font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .random-badge {
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--accent-blue);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
     .quiz-question {
@@ -456,14 +467,14 @@
 <body>
   <div class="container">
     <header>
-      <div class="logo">💻 CERT.DEV <span>v2.0 AI</span></div>
-      <div style="color: var(--text-sub); font-size: 0.85rem;">20문제 실전 퀴즈 · 오답 재도전 · AI 스터디 튜터</div>
+      <div class="logo">💻 CERT.DEV <span>v2.1 RANDOM AI</span></div>
+      <div style="color: var(--text-sub); font-size: 0.85rem;">접속할 때마다 새로운 20문제 출제 · 오답 재도전 · AI 튜터</div>
     </header>
 
     <!-- 탭 버튼 -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('planner', this)">📅 플래너</button>
-      <button class="tab-btn" onclick="switchTab('quiz', this)">📝 20제 퀴즈</button>
+      <button class="tab-btn" onclick="switchTab('quiz', this)">📝 랜덤 20제</button>
       <button class="tab-btn" onclick="switchTab('wrong', this)">🚨 오답노트 <span id="wrong-badge" class="badge-count">0</span></button>
       <button class="tab-btn" onclick="switchTab('ai', this)">🤖 AI 튜터</button>
     </div>
@@ -510,19 +521,25 @@
           <span id="todo-progress" style="font-size: 0.85rem; color: var(--accent-green);">0 / 0 완료</span>
         </div>
         <div class="todo-input-group">
-          <input type="text" id="todo-input" placeholder="예: 기출문제 20문제 풀기, 오답노트 복습..." onkeypress="if(event.key==='Enter') addTodo()">
+          <input type="text" id="todo-input" placeholder="예: 랜덤 기출 20문제 풀기, 오답노트 복습..." onkeypress="if(event.key==='Enter') addTodo()">
           <button class="btn btn-primary" onclick="addTodo()" style="white-space: nowrap;">+ 추가</button>
         </div>
         <ul class="todo-list" id="todo-list"></ul>
       </div>
     </div>
 
-    <!-- 2. 기출문제 퀴즈 탭 (20문제) -->
+    <!-- 2. 기출문제 퀴즈 탭 (매번 새롭게 추출되는 20문제) -->
     <div id="tab-quiz" class="tab-content">
       <div class="card">
         <div class="quiz-header">
-          <span id="quiz-progress">문제 1 / 20</span>
-          <span id="quiz-score" style="color: var(--accent-green); font-weight: 600;">현재 점수: 0점</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="quiz-progress">문제 1 / 20</span>
+            <span class="random-badge">🔀 랜덤 문제 & 보기 셔플 적용</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="quiz-score" style="color: var(--accent-green); font-weight: 600;">현재 점수: 0점</span>
+            <button class="btn btn-outline" onclick="generateNewQuizSession(true)" style="padding:4px 10px; font-size:0.8rem;">🔄 새 문제 뽑기</button>
+          </div>
         </div>
         <div id="quiz-area">
           <div class="quiz-question" id="question-text">문제를 불러오는 중...</div>
@@ -537,7 +554,10 @@
 
       <!-- 나만의 문제 추가하기 -->
       <div class="card">
-        <div class="card-title">➕ 나만의 퀴즈 문제 직접 추가하기</div>
+        <div class="card-title">
+          <span>➕ 나만의 퀴즈 문제 직접 추가하기</span>
+          <span id="pool-count" style="font-size: 0.8rem; color: var(--text-sub);">전체 문제 은행: 40문제 보유</span>
+        </div>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <input type="text" id="new-q" placeholder="문제를 입력하세요">
           <div class="grid-2" style="gap: 8px;">
@@ -565,7 +585,7 @@
       <!-- 오답 다시 풀기 퀴즈 영역 (기본 숨김) -->
       <div class="card" id="retry-quiz-card" style="display: none; border-color: var(--accent-purple);">
         <div class="card-title">
-          <span style="color: var(--accent-purple);">🔥 오답노트 재도전 퀴즈</span>
+          <span style="color: var(--accent-purple);">🔥 오답노트 재도전 퀴즈 (랜덤 순서)</span>
           <button class="btn btn-outline" onclick="exitRetryMode()" style="font-size: 0.8rem; padding: 5px 10px;">목록으로 돌아가기</button>
         </div>
         <div class="quiz-header">
@@ -605,7 +625,7 @@
         </div>
         <div class="chat-container">
           <div class="chat-messages" id="chat-messages">
-            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV AI 튜터</strong>입니다. 🤖✨<br><br>헷갈리는 컴퓨터/IT 개념(예: CPU, RAM, OSI 7계층, 데이터베이스, SQL, IP주소 등)이나 공부 꿀팁이 궁금하다면 무엇이든 질문해 주세요!</div>
+            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV v2.1 AI 튜터</strong>입니다. 🤖✨<br><br>접속할 때마다 40개의 문제 은행에서 <strong>새로운 20문제와 섞인 보기</strong>를 출제해 드려요! 헷갈리는 개념이나 공부 꿀팁이 궁금하다면 무엇이든 질문해 주세요!</div>
           </div>
           <div class="quick-prompts">
             <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM의 차이가 뭐야?')">💡 RAM vs ROM 차이</button>
@@ -623,8 +643,8 @@
   </div>
 
   <script>
-    // 실전 기출문제 20문제 데이터
-    const defaultQuestions = [
+    // 방대한 40문제 기출 문제 은행 (매번 접속할 때마다 여기서 20문제를 랜덤 추출 & 보기 셔플)
+    const defaultQuestionBank = [
       {
         q: "다음 중 컴퓨터의 중앙처리장치(CPU)를 구성하는 핵심 요소가 아닌 것은?",
         options: ["제어장치 (Control Unit)", "연산장치 (ALU)", "레지스터 (Register)", "보조기억장치 (SSD)"],
@@ -744,17 +764,140 @@
         options: ["컴파일러 (Compiler)", "인터프리터 (Interpreter)", "어셈블러 (Assembler)", "링커 (Linker)"],
         answer: 1,
         exp: "인터프리터(예: Python, JavaScript)는 코드를 한 줄씩 번역해 실행하며, 컴파일러(예: C, C++)는 전체를 한 번에 번역합니다."
+      },
+      // 추가 20문제 (총 40문제 풀 구성)
+      {
+        q: "인터넷 상에서 이메일을 발송할 때 사용되는 표준 전송 프로토콜은 무엇인가요?",
+        options: ["POP3", "IMAP", "SMTP", "SNMP"],
+        answer: 2,
+        exp: "SMTP는 이메일을 보낼 때(송신) 사용하는 프로토콜이며, POP3와 IMAP은 메일을 받을 때(수신) 사용합니다."
+      },
+      {
+        q: "이진수 1010(2)을 십진수로 변환하면 얼마인가요?",
+        options: ["8", "10", "12", "14"],
+        answer: 1,
+        exp: "1×8 + 0×4 + 1×2 + 0×1 = 8 + 2 = 10입니다."
+      },
+      {
+        q: "스프레드시트(엑셀)에서 수식을 복사할 때 행과 열이 변하지 않도록 고정하는 참조 방식은?",
+        options: ["상대 참조 (A1)", "절대 참조 ($A$1)", "혼합 참조 ($A1)", "3차원 참조"],
+        answer: 1,
+        exp: "열 이름과 행 번호 앞에 모두 '$' 기호를 붙인 $A$1 형태가 절대 참조입니다."
+      },
+      {
+        q: "네트워크 보안 장치로, 외부의 불법적인 침입을 차단하고 내부 네트워크를 보호하는 시스템은?",
+        options: ["라우터 (Router)", "방화벽 (Firewall)", "허브 (Hub)", "리피터 (Repeater)"],
+        answer: 1,
+        exp: "방화벽(Firewall)은 미리 정의된 보안 규칙에 따라 외부와 내부 간의 네트워크 트래픽을 통제하고 차단합니다."
+      },
+      {
+        q: "관계형 데이터베이스에서 두 테이블을 연결하기 위해 다른 테이블의 기본키(PK)를 참조하는 속성은?",
+        options: ["후보키 (Candidate Key)", "외래키 (Foreign Key)", "슈퍼키 (Super Key)", "대체키 (Alternate Key)"],
+        answer: 1,
+        exp: "외래키(Foreign Key)는 한 테이블의 필드가 다른 테이블의 기본키를 참조하여 관계를 맺도록 합니다."
+      },
+      {
+        q: "데이터 전송 시 수신 측에서 오류를 검출할 수 있도록 전송 데이터에 추가하는 1비트의 검사 비트는?",
+        options: ["패리티 비트 (Parity Bit)", "스톱 비트 (Stop Bit)", "스타트 비트 (Start Bit)", "부호 비트 (Sign Bit)"],
+        answer: 0,
+        exp: "패리티 비트는 데이터 블록 내 1의 개수를 짝수 또는 홀수로 맞추어 전송 중 오류 발생 여부를 확인합니다."
+      },
+      {
+        q: "IPv4 주소는 총 몇 비트로 구성되어 있나요?",
+        options: ["16비트", "32비트", "64비트", "128비트"],
+        answer: 1,
+        exp: "IPv4는 8비트씩 4부분으로 나뉜 총 32비트 주소 체계이며, IPv6는 128비트로 구성됩니다."
+      },
+      {
+        q: "컴퓨터 그래픽에서 확대해도 이미지가 깨지지 않고 매끄럽게 표현되는 방식은?",
+        options: ["비트맵 (Bitmap) 방식", "벡터 (Vector) 방식", "래스터 (Raster) 방식", "픽셀 (Pixel) 방식"],
+        answer: 1,
+        exp: "벡터(Vector) 방식은 점과 선의 수학적 방정식으로 그림을 표현하므로 확대해도 계단 현상이 생기지 않습니다."
+      },
+      {
+        q: "다음 중 데이터베이스 관리 시스템(DBMS)의 필수 기능 3가지에 해당하지 않는 것은?",
+        options: ["정의 기능 (Definition)", "조작 기능 (Manipulation)", "제어 기능 (Control)", "번역 기능 (Translation)"],
+        answer: 3,
+        exp: "DBMS의 3대 필수 기능은 정의(DDL), 조작(DML), 제어(DCL) 기능입니다."
+      },
+      {
+        q: "자료구조 중 먼저 들어온 데이터가 먼저 나가는 선입선출(FIFO) 방식의 구조는?",
+        options: ["스택 (Stack)", "큐 (Queue)", "힙 (Heap)", "데크 (Deque)"],
+        answer: 1,
+        exp: "큐(Queue)는 줄 서기와 같이 먼저 입력된 데이터가 먼저 출력되는 선입선출(FIFO) 구조입니다."
+      },
+      {
+        q: "하드디스크에 단편화되어 흩어져 있는 파일 조각들을 연속된 공간으로 모아 속도를 향상시키는 유틸리티는?",
+        options: ["디스크 정리", "디스크 조각 모음 (최적화)", "디스크 포맷", "디스크 파티션"],
+        answer: 1,
+        exp: "디스크 조각 모음은 분산 저장된 데이터를 연속적으로 재배치하여 읽기/쓰기 성능을 높여줍니다."
+      },
+      {
+        q: "웹 서버에 대량의 트래픽을 한꺼번에 발생시켜 정상적인 서비스를 마비시키는 사이버 공격은?",
+        options: ["트로이 목마", "디도스 (DDoS)", "키로거 (Keylogger)", "스파이웨어 (Spyware)"],
+        answer: 1,
+        exp: "DDoS(분산 서비스 거부 공격)는 수많은 좀비 PC를 이용해 목표 서버에 과부하를 일으키는 공격입니다."
+      },
+      {
+        q: "운영체제에서 CPU를 할당받을 수 있는 실행 중인 프로그램의 단위를 무엇이라 하나요?",
+        options: ["프로세스 (Process)", "레지스터 (Register)", "프로토콜 (Protocol)", "컴파일러 (Compiler)"],
+        answer: 0,
+        exp: "프로세스(Process)는 보조기억장치에 저장된 프로그램이 메모리에 올라와 CPU에 의해 실행 중인 상태입니다."
+      },
+      {
+        q: "유명 기관이나 금융회사를 사칭한 이메일·문자를 보내 개인정보나 비밀번호를 탈취하는 기법은?",
+        options: ["피싱 (Phishing)", "백도어 (Backdoor)", "웜 (Worm)", "애드웨어 (Adware)"],
+        answer: 0,
+        exp: "피싱(Phishing)은 신뢰할 수 있는 기관인 것처럼 속여 개인정보 및 금융정보를 낚아채는 사기 기법입니다."
+      },
+      {
+        q: "인터넷 통신에서 신뢰성 있는 연결 지향형 전송을 보장하며, 흐름 제어와 오류 제어를 수행하는 프로토콜은?",
+        options: ["UDP", "TCP", "IP", "ICMP"],
+        answer: 1,
+        exp: "TCP는 연결형 프로토콜로 데이터의 정확한 전달을 보장하며, UDP는 비연결형으로 빠른 스트리밍 등에 쓰입니다."
+      },
+      {
+        q: "데이터베이스에서 테이블의 구조를 생성(CREATE), 변경(ALTER), 삭제(DROP)할 때 사용하는 언어는?",
+        options: ["데이터 정의어 (DDL)", "데이터 조작어 (DML)", "데이터 제어어 (DCL)", "질의어 (Query)"],
+        answer: 0,
+        exp: "DDL(Data Definition Language)은 데이터베이스 스키마나 테이블 구조를 정의할 때 사용합니다."
+      },
+      {
+        q: "여러 대의 컴퓨터나 서버를 인터넷으로 연결하여 언제 어디서나 필요한 IT 자원을 빌려 쓰는 컴퓨팅 기술은?",
+        options: ["클라우드 컴퓨팅 (Cloud Computing)", "임베디드 시스템", "그리드 컴퓨팅", "양자 컴퓨팅"],
+        answer: 0,
+        exp: "클라우드 컴퓨팅은 서버, 스토리지, 소프트웨어 등을 직접 구축하지 않고 인터넷을 통해 빌려 쓰는 기술입니다."
+      },
+      {
+        q: "단축키 [Ctrl] + [Shift] + [Esc]를 눌렀을 때 Windows에서 바로 실행되는 도구는?",
+        options: ["제어판", "작업 관리자", "파일 탐색기", "명령 프롬프트"],
+        answer: 1,
+        exp: "Ctrl + Shift + Esc는 실행 중인 앱과 CPU/메모리 점유율을 확인하는 작업 관리자를 즉시 열어줍니다."
+      },
+      {
+        q: "네트워크에서 데이터 패킷이 목적지까지 가는 최적의 경로를 찾아주는 장비는?",
+        options: ["허브 (Hub)", "라우터 (Router)", "리피터 (Repeater)", "브리지 (Bridge)"],
+        answer: 1,
+        exp: "라우터(Router)는 서로 다른 네트워크를 연결하고 최적의 데이터 전송 경로(라우팅)를 결정합니다."
+      },
+      {
+        q: "정보보안의 3대 핵심 요소(CIA)에 해당하지 않는 것은?",
+        options: ["기밀성 (Confidentiality)", "무결성 (Integrity)", "가용성 (Availability)", "휘발성 (Volatility)"],
+        answer: 3,
+        exp: "정보보안의 3대 요소는 기밀성(인가자만 접근), 무결성(데이터 변조 방지), 가용성(필요시 언제든 사용 가능)입니다."
       }
     ];
 
-    // 상태 변수 (버전 키 업데이트로 20문제 즉시 반영)
-    let questions = JSON.parse(localStorage.getItem('cert_questions_v2')) || defaultQuestions;
-    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v2')) || [];
-    let todos = JSON.parse(localStorage.getItem('cert_todos_v2')) || [
+    // 전체 문제 은행 로드 (사용자 추가 문제 포함)
+    let questionBank = JSON.parse(localStorage.getItem('cert_bank_v21')) || defaultQuestionBank;
+    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v21')) || [];
+    let todos = JSON.parse(localStorage.getItem('cert_todos_v21')) || [
       { text: "목표 자격증 시험 일정 등록하기", done: false },
-      { text: "실전 기출 20문제 풀고 오답노트 확인하기", done: false }
+      { text: "랜덤 기출 20문제 풀고 오답노트 확인하기", done: false }
     ];
 
+    // 현재 회차의 랜덤 20문제 세션
+    let activeQuestions = [];
     let currentIdx = 0;
     let score = 0;
     let answered = false;
@@ -765,15 +908,56 @@
     let retryAnswered = false;
 
     // 타이머 변수
-    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v2')) || 0;
+    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v21')) || 0;
     let timerInterval = null;
+
+    // 배열 무작위 셔플 함수 (Fisher-Yates 알고리즘)
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 개별 문제의 1~4번 보기 순서를 무작위로 섞으면서 정답 인덱스도 자동 추적
+    function shuffleQuestionOptions(qObj) {
+      const indexedOptions = qObj.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === qObj.answer
+      }));
+      const shuffled = shuffleArray(indexedOptions);
+      return {
+        q: qObj.q,
+        options: shuffled.map(item => item.text),
+        answer: shuffled.findIndex(item => item.isCorrect),
+        exp: qObj.exp
+      };
+    }
+
+    // 사이트 접속 시 & 새 문제 뽑기 클릭 시 매번 다른 20문제 + 섞인 보기로 세션 생성
+    function generateNewQuizSession(showNotice = false) {
+      const shuffledBank = shuffleArray(questionBank);
+      const selected20 = shuffledBank.slice(0, 20);
+      activeQuestions = selected20.map(qObj => shuffleQuestionOptions(qObj));
+
+      currentIdx = 0;
+      score = 0;
+      document.getElementById('pool-count').innerText = `전체 문제 은행: ${questionBank.length}문제 보유`;
+      renderQuestion();
+
+      if (showNotice) {
+        alert(`🔀 전체 ${questionBank.length}문제 중 새로운 20문제를 무작위로 뽑고 보기를 섞었습니다!`);
+      }
+    }
 
     // 초기화 실행
     window.onload = function() {
       loadDDay();
       renderTodos();
       updateTimerDisplay();
-      renderQuestion();
+      generateNewQuizSession(false); // 매번 접속할 때마다 새로운 20문제 생성!
       renderWrongNotes();
     };
 
@@ -785,7 +969,6 @@
       if (btnEl) {
         btnEl.classList.add('active');
       } else {
-        // 코드로 탭 전환 시 해당 버튼 활성화
         const indexMap = { planner: 0, quiz: 1, wrong: 2, ai: 3 };
         document.querySelectorAll('.tab-btn')[indexMap[tabName]].classList.add('active');
       }
@@ -800,12 +983,12 @@
         alert("자격증 이름과 시험 날짜를 모두 입력해 주세요!");
         return;
       }
-      localStorage.setItem('cert_dday_info_v2', JSON.stringify({ name, date }));
+      localStorage.setItem('cert_dday_info_v21', JSON.stringify({ name, date }));
       loadDDay();
     }
 
     function loadDDay() {
-      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v2'));
+      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v21'));
       if (!saved) return;
 
       document.getElementById('display-cert-name').innerText = saved.name;
@@ -846,7 +1029,7 @@
       if (timerInterval) return;
       timerInterval = setInterval(() => {
         timerSeconds++;
-        localStorage.setItem('cert_timer_v2', timerSeconds);
+        localStorage.setItem('cert_timer_v21', timerSeconds);
         updateTimerDisplay();
       }, 1000);
     }
@@ -859,7 +1042,7 @@
     function resetTimer() {
       pauseTimer();
       timerSeconds = 0;
-      localStorage.setItem('cert_timer_v2', 0);
+      localStorage.setItem('cert_timer_v21', 0);
       updateTimerDisplay();
     }
 
@@ -884,7 +1067,7 @@
       });
 
       document.getElementById('todo-progress').innerText = `${doneCount} / ${todos.length} 완료`;
-      localStorage.setItem('cert_todos_v2', JSON.stringify(todos));
+      localStorage.setItem('cert_todos_v21', JSON.stringify(todos));
     }
 
     function addTodo() {
@@ -912,18 +1095,18 @@
       document.getElementById('next-btn').style.display = 'none';
       document.getElementById('explanation-box').style.display = 'none';
 
-      if (currentIdx >= questions.length) {
+      if (currentIdx >= activeQuestions.length) {
         document.getElementById('quiz-progress').innerText = `퀴즈 완료!`;
-        document.getElementById('question-text').innerHTML = `🎉 모든 ${questions.length}문제를 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${questions.length}점 (틀린 문제는 오답노트에 저장되었습니다)</span>`;
+        document.getElementById('question-text').innerHTML = `🎉 이번 회차 ${activeQuestions.length}문제를 모두 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${activeQuestions.length}점 (틀린 문제는 오답노트에 저장되었습니다)</span>`;
         document.getElementById('options-container').innerHTML = `
-          <button class="btn btn-primary" onclick="restartQuiz()" style="width:100%; padding:14px; margin-bottom:8px;">🔄 처음부터 다시 풀기</button>
+          <button class="btn btn-primary" onclick="generateNewQuizSession(false)" style="width:100%; padding:14px; margin-bottom:8px;">🔀 새로운 랜덤 20문제 도전하기</button>
           <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%; padding:14px;">🚨 틀린 문제만 바로 복습하기</button>
         `;
         return;
       }
 
-      const currentQ = questions[currentIdx];
-      document.getElementById('quiz-progress').innerText = `문제 ${currentIdx + 1} / ${questions.length}`;
+      const currentQ = activeQuestions[currentIdx];
+      document.getElementById('quiz-progress').innerText = `문제 ${currentIdx + 1} / ${activeQuestions.length}`;
       document.getElementById('quiz-score').innerText = `현재 점수: ${score}점`;
       document.getElementById('question-text').innerText = `Q${currentIdx + 1}. ${currentQ.q}`;
 
@@ -943,7 +1126,7 @@
       if (answered) return;
       answered = true;
 
-      const currentQ = questions[currentIdx];
+      const currentQ = activeQuestions[currentIdx];
       const buttons = document.querySelectorAll('#options-container .option-btn');
       buttons.forEach(b => b.disabled = true);
 
@@ -968,12 +1151,6 @@
       renderQuestion();
     }
 
-    function restartQuiz() {
-      currentIdx = 0;
-      score = 0;
-      renderQuestion();
-    }
-
     function addCustomQuestion() {
       const q = document.getElementById('new-q').value.trim();
       const o1 = document.getElementById('new-opt1').value.trim();
@@ -988,12 +1165,12 @@
         return;
       }
 
-      questions.push({ q, options: [o1, o2, o3, o4], answer: ans, exp });
-      localStorage.setItem('cert_questions_v2', JSON.stringify(questions));
+      questionBank.push({ q, options: [o1, o2, o3, o4], answer: ans, exp });
+      localStorage.setItem('cert_bank_v21', JSON.stringify(questionBank));
+      document.getElementById('pool-count').innerText = `전체 문제 은행: ${questionBank.length}문제 보유`;
 
       ['new-q', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
-      alert(`새 문제가 추가되었습니다! (총 ${questions.length}문제)`);
-      renderQuestion();
+      alert(`새 문제가 문제 은행에 추가되었습니다! (현재 총 ${questionBank.length}문제 보유)`);
     }
 
     // 오답노트 관리 및 다시 풀기 기능
@@ -1001,7 +1178,7 @@
       const exists = wrongNotes.some(item => item.q === qObj.q);
       if (!exists) {
         wrongNotes.unshift(qObj);
-        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
         renderWrongNotes();
       }
     }
@@ -1033,7 +1210,7 @@
 
     function deleteWrongNote(idx) {
       wrongNotes.splice(idx, 1);
-      localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+      localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
       renderWrongNotes();
     }
 
@@ -1041,18 +1218,18 @@
       if (wrongNotes.length === 0) return;
       if (confirm("오답노트를 모두 비우시겠습니까?")) {
         wrongNotes = [];
-        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
         renderWrongNotes();
       }
     }
 
-    // 오답 다시 풀기 모드 시작
+    // 오답 다시 풀기 모드 시작 (오답도 순서와 보기를 랜덤으로 섞어서 출제!)
     function startRetryMode() {
       if (wrongNotes.length === 0) {
         alert("다시 풀 오답 문제가 없습니다! 먼저 퀴즈를 풀어보세요 😊");
         return;
       }
-      retryList = [...wrongNotes]; // 현재 오답 복사
+      retryList = shuffleArray(wrongNotes).map(qObj => shuffleQuestionOptions(qObj));
       retryIdx = 0;
       document.getElementById('wrong-list-card').style.display = 'none';
       document.getElementById('retry-quiz-card').style.display = 'block';
@@ -1106,9 +1283,8 @@
 
       if (selectedIdx === currentQ.answer) {
         btnEl.classList.add('correct');
-        // 맞혔으므로 실제 wrongNotes 배열에서 제거(졸업)
         wrongNotes = wrongNotes.filter(item => item.q !== currentQ.q);
-        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v21', JSON.stringify(wrongNotes));
         document.getElementById('wrong-badge').innerText = wrongNotes.length;
 
         expBox.innerHTML = `<strong>🎓 정답입니다! 오답노트에서 졸업했습니다!</strong><br>💡 ${escapeHtml(currentQ.exp)}`;
@@ -1129,8 +1305,8 @@
 
     // AI 스터디 튜터 질의응답 기능
     function askAiCurrentQuestion() {
-      if (currentIdx >= questions.length) return;
-      const currentQ = questions[currentIdx];
+      if (currentIdx >= activeQuestions.length) return;
+      const currentQ = activeQuestions[currentIdx];
       switchTab('ai');
       const query = `"${currentQ.q}" 이 문제의 핵심 개념과 정답이 왜 "${currentQ.options[currentQ.answer]}"인지 쉽게 설명해줘!`;
       addChatMessage(query, 'user');
@@ -1172,8 +1348,7 @@
     function generateAiResponse(query) {
       const q = query.toLowerCase();
 
-      // 1. 기출문제 은행에서 관련 키워드 자동 검색
-      const matchedQuestion = questions.find(item => 
+      const matchedQuestion = questionBank.find(item => 
         q.includes(item.q.slice(0, 8).toLowerCase()) || 
         item.options.some(opt => q.length >= 2 && opt.toLowerCase().includes(q.replace(/[^a-z가-힣0-9]/g, '')))
       );
@@ -1188,13 +1363,13 @@
         return "🗄️ **데이터베이스(DB) & SQL 핵심 개념**\n\n• **레코드(튜플):** 테이블의 가로줄(행)\n• **필드(속성):** 테이블의 세로줄(열)\n• **기본키(Primary Key):** 주민등록번호처럼 중복되지 않고 비어있을(NULL) 수 없는 고유 식별자!\n• **외래키(Foreign Key):** 다른 테이블의 기본키를 참조하여 두 테이블을 연결해 주는 키\n• **SQL 주요 명령어:** 조회(`SELECT`), 추가(`INSERT`), 수정(`UPDATE`), 삭제(`DELETE`)";
       }
       if (q.includes('osi') || q.includes('네트워크') || q.includes('프로토콜') || q.includes('ip') || q.includes('dns')) {
-        return "🌐 **네트워크 핵심 개념 정리**\n\n• **프로토콜:** 컴퓨터끼리 통신하기 위한 약속(규칙)입니다. (웹은 `HTTP`, 파일전송은 `FTP`)\n• **DNS:** `www.naver.com` 같은 영문 주소를 숫자로 된 `IP 주소`로 바꿔주는 전화번호부 역할!\n• **OSI 7계층 암기법 (아래서부터):** **물-데-네-전-세-표-응** (물리-데이터링크-네트워크-전송-세션-표현-응용)";
+        return "🌐 **네트워크 핵심 개념 정리**\n\n• **프로토콜:** 컴퓨터끼리 통신하기 위한 약속(규칙)입니다. (웹은 `HTTP`, 파일전송은 `FTP`, 메일송신은 `SMTP`)\n• **DNS:** `www.naver.com` 같은 영문 주소를 숫자로 된 `IP 주소`로 바꿔주는 전화번호부 역할!\n• **OSI 7계층 암기법 (아래서부터):** **물-데-네-전-세-표-응** (물리-데이터링크-네트워크-전송-세션-표현-응용)";
       }
       if (q.includes('스택') || q.includes('큐') || q.includes('자료구조')) {
         return "📚 **스택(Stack) vs 큐(Queue)**\n\n• **스택 (LIFO - 후입선출):** 프링글스 통처럼 나중에 넣은 데이터가 가장 먼저 나옵니다. (예: 브라우저 뒤로가기)\n• **큐 (FIFO - 선입선출):** 맛집 줄서기처럼 먼저 들어온 데이터가 가장 먼저 나옵니다. (예: 프린터 인쇄 대기열)";
       }
       if (q.includes('공부법') || q.includes('합격') || q.includes('팁') || q.includes('어떻게')) {
-        return "🔥 **자격증 단기 합격 3단계 황금 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 이론서만 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 기출 20문제를 풀며 어떤 개념이 자주 나오는지 감을 잡으세요.\n2️⃣ **오답노트 집중 공략:** 맞힌 문제는 과감히 넘어가고, [오답노트]에 쌓인 문제만 3번 반복해서 졸업시키세요.\n3️⃣ **순공 타이머 활용:** 하루 30분이라도 타이머를 켜고 스마트폰 알림을 끈 채 몰입해 보세요!";
+        return "🔥 **자격증 단기 합격 3단계 황금 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 이론서만 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 랜덤 20문제를 풀며 어떤 개념이 자주 나오는지 감을 잡으세요.\n2️⃣ **오답노트 집중 공략:** 맞힌 문제는 과감히 넘어가고, [오답노트]에 쌓인 문제만 3번 반복해서 졸업시키세요.\n3️⃣ **순공 타이머 활용:** 하루 30분이라도 타이머를 켜고 스마트폰 알림을 끈 채 몰입해 보세요!";
       }
       if (q.includes('동기부여') || q.includes('힘들') || q.includes('싫어') || q.includes('응원')) {
         return "💪 **할 수 있어요! 지금 이 순간이 합격으로 가는 과정입니다!**\n\n자격증 공부는 '완벽하게 다 맞히는 시험'이 아니라 **'합격 기준점만 넘기면 되는 게임'**이에요! 오늘 푼 문제 하나, 오답노트에서 지운 문제 하나가 합격 확률을 1%씩 높이고 있습니다. 물 한 잔 마시고 딱 10분만 더 집중해 볼까요? 화이팅! 🚀✨";
