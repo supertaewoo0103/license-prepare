@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CERT.DEV v2.0 - AI 자격증 합격 도우미</title>
+  <style>
+    :root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-input: #21262d;
+      --border: #30363d;
+      --text-main: #e6edf3;
+      --text-sub: #8b949e;
+      --accent-blue: #58a6ff;
+      --accent-green: #3fb950;
+      --accent-purple: #bc8cff;
+      --accent-red: #f85149;
+      --accent-yellow: #d29922;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    /* 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--accent-green);
+      font-size: 0.85rem;
+      background: rgba(63, 185, 80, 0.15);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* 탭 네비게이션 */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 650px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tab-btn {
+      padding: 12px 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue);
+      color: #0d1117;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 카드 공통 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-main);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 650px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* D-Day 섹션 */
+    .dday-display {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .cert-name-badge {
+      display: inline-block;
+      background: rgba(188, 140, 255, 0.15);
+      color: var(--accent-purple);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .dday-number {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--accent-blue);
+      letter-spacing: -1px;
+    }
+
+    .dday-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* 입력창 및 버튼 */
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent-blue); color: #0d1117; }
+    .btn-green { background: var(--accent-green); color: #0d1117; }
+    .btn-purple { background: var(--accent-purple); color: #0d1117; }
+    .btn-red { background: rgba(248, 81, 73, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+
+    /* 타이머 섹션 */
+    .timer-box {
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .timer-time {
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0 18px;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* 투두리스트 */
+    .todo-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .todo-item.done span {
+      text-decoration: line-through;
+      color: var(--text-sub);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 4px;
+    }
+    .delete-btn:hover { color: var(--accent-red); }
+
+    /* 퀴즈 섹션 */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    .quiz-question {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      background: var(--bg-input);
+      padding: 18px;
+      border-radius: 10px;
+      border-left: 4px solid var(--accent-blue);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    .option-btn.correct {
+      background: rgba(63, 185, 80, 0.2);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: rgba(248, 81, 73, 0.2);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .explanation-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    /* 오답노트 & 오답 다시 풀기 */
+    .wrong-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-red);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .wrong-q { font-weight: 700; margin-bottom: 8px; }
+    .wrong-ans { color: var(--accent-green); font-size: 0.9rem; margin-bottom: 6px; }
+    .wrong-exp { color: var(--text-sub); font-size: 0.85rem; }
+
+    .badge-count {
+      background: var(--accent-red);
+      color: white;
+      font-size: 0.75rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    /* AI 튜터 채팅 UI */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 430px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--accent-blue);
+      color: #0d1117;
+      font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(13, 17, 23, 0.5);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .chip-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--accent-purple);
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-purple);
+      background: rgba(188, 140, 255, 0.15);
+    }
+
+    .chat-input-box {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">💻 CERT.DEV <span>v2.0 AI</span></div>
+      <div style="color: var(--text-sub); font-size: 0.85rem;">20문제 실전 퀴즈 · 오답 재도전 · AI 스터디 튜터</div>
+    </header>
+
+    <!-- 탭 버튼 -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('planner', this)">📅 플래너</button>
+      <button class="tab-btn" onclick="switchTab('quiz', this)">📝 20제 퀴즈</button>
+      <button class="tab-btn" onclick="switchTab('wrong', this)">🚨 오답노트 <span id="wrong-badge" class="badge-count">0</span></button>
+      <button class="tab-btn" onclick="switchTab('ai', this)">🤖 AI 튜터</button>
+    </div>
+
+    <!-- 1. 플래너 & 타이머 탭 -->
+    <div id="tab-planner" class="tab-content active">
+      <div class="grid-2">
+        <!-- D-Day 카드 -->
+        <div class="card">
+          <div class="card-title">🎯 목표 자격증 D-Day</div>
+          <div class="dday-display">
+            <div class="cert-name-badge" id="display-cert-name">목표 자격증을 설정하세요</div>
+            <div class="dday-number" id="display-dday">D-Day</div>
+            <div style="color: var(--text-sub); font-size: 0.85rem; margin-top: 4px;" id="display-target-date">시험 날짜를 선택해 주세요</div>
+          </div>
+          <div class="dday-inputs">
+            <input type="text" id="input-cert-name" placeholder="예: 정보처리기능사 / 컴퓨터활용능력 1급">
+            <div style="display: flex; gap: 8px;">
+              <input type="date" id="input-cert-date">
+              <button class="btn btn-primary" onclick="saveDDay()" style="white-space: nowrap;">저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 순공 타이머 카드 -->
+        <div class="card">
+          <div class="card-title">⏱️ 오늘의 순공 타이머</div>
+          <div class="timer-box">
+            <div style="color: var(--text-sub); font-size: 0.85rem;">집중해서 공부한 시간을 측정해보세요</div>
+            <div class="timer-time" id="timer-display">00:00:00</div>
+            <div class="timer-controls">
+              <button class="btn btn-green" onclick="startTimer()">▶ 시작</button>
+              <button class="btn btn-outline" onclick="pauseTimer()">⏸ 일시정지</button>
+              <button class="btn btn-red" onclick="resetTimer()">↺ 초기화</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공부 플래너 체크리스트 -->
+      <div class="card">
+        <div class="card-title">
+          <span>✅ 오늘의 공부 체크리스트</span>
+          <span id="todo-progress" style="font-size: 0.85rem; color: var(--accent-green);">0 / 0 완료</span>
+        </div>
+        <div class="todo-input-group">
+          <input type="text" id="todo-input" placeholder="예: 기출문제 20문제 풀기, 오답노트 복습..." onkeypress="if(event.key==='Enter') addTodo()">
+          <button class="btn btn-primary" onclick="addTodo()" style="white-space: nowrap;">+ 추가</button>
+        </div>
+        <ul class="todo-list" id="todo-list"></ul>
+      </div>
+    </div>
+
+    <!-- 2. 기출문제 퀴즈 탭 (20문제) -->
+    <div id="tab-quiz" class="tab-content">
+      <div class="card">
+        <div class="quiz-header">
+          <span id="quiz-progress">문제 1 / 20</span>
+          <span id="quiz-score" style="color: var(--accent-green); font-weight: 600;">현재 점수: 0점</span>
+        </div>
+        <div id="quiz-area">
+          <div class="quiz-question" id="question-text">문제를 불러오는 중...</div>
+          <div class="options-list" id="options-container"></div>
+          <div class="explanation-box" id="explanation-box"></div>
+          <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <button class="btn btn-outline" onclick="askAiCurrentQuestion()" style="font-size: 0.85rem;">🤖 이 문제 AI에게 질문하기</button>
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display: none;">다음 문제 ➔</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 나만의 문제 추가하기 -->
+      <div class="card">
+        <div class="card-title">➕ 나만의 퀴즈 문제 직접 추가하기</div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <input type="text" id="new-q" placeholder="문제를 입력하세요">
+          <div class="grid-2" style="gap: 8px;">
+            <input type="text" id="new-opt1" placeholder="보기 1">
+            <input type="text" id="new-opt2" placeholder="보기 2">
+            <input type="text" id="new-opt3" placeholder="보기 3">
+            <input type="text" id="new-opt4" placeholder="보기 4">
+          </div>
+          <div class="grid-2" style="gap: 8px;">
+            <select id="new-ans">
+              <option value="0">정답: 1번 보기</option>
+              <option value="1">정답: 2번 보기</option>
+              <option value="2">정답: 3번 보기</option>
+              <option value="3">정답: 4번 보기</option>
+            </select>
+            <input type="text" id="new-exp" placeholder="간단한 해설을 입력하세요">
+          </div>
+          <button class="btn btn-green" onclick="addCustomQuestion()">문제 은행에 추가하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 오답노트 & 다시 풀기 탭 -->
+    <div id="tab-wrong" class="tab-content">
+      <!-- 오답 다시 풀기 퀴즈 영역 (기본 숨김) -->
+      <div class="card" id="retry-quiz-card" style="display: none; border-color: var(--accent-purple);">
+        <div class="card-title">
+          <span style="color: var(--accent-purple);">🔥 오답노트 재도전 퀴즈</span>
+          <button class="btn btn-outline" onclick="exitRetryMode()" style="font-size: 0.8rem; padding: 5px 10px;">목록으로 돌아가기</button>
+        </div>
+        <div class="quiz-header">
+          <span id="retry-progress">오답 1 / 1</span>
+          <span style="color: var(--accent-green); font-size: 0.85rem;">정답을 맞히면 오답노트에서 자동 졸업합니다! 🎓</span>
+        </div>
+        <div class="quiz-question" id="retry-question-text" style="border-left-color: var(--accent-purple);"></div>
+        <div class="options-list" id="retry-options-container"></div>
+        <div class="explanation-box" id="retry-explanation-box"></div>
+        <div style="margin-top: 20px; text-align: right;">
+          <button class="btn btn-purple" id="retry-next-btn" onclick="nextRetryQuestion()" style="display: none;">다음 오답 ➔</button>
+        </div>
+      </div>
+
+      <!-- 오답노트 목록 영역 -->
+      <div class="card" id="wrong-list-card">
+        <div class="card-title">
+          <span>🚨 자동 저장된 오답노트</span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-purple" id="btn-start-retry" onclick="startRetryMode()" style="font-size: 0.82rem; padding: 6px 12px;">🔄 틀린 문제 다시 풀기</button>
+            <button class="btn btn-red" onclick="clearWrongNotes()" style="font-size: 0.82rem; padding: 6px 10px;">전체 비우기</button>
+          </div>
+        </div>
+        <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 16px;">
+          퀴즈에서 틀린 문제는 이곳에 자동으로 기록됩니다. <strong>[🔄 틀린 문제 다시 풀기]</strong>를 눌러 맞히면 자동으로 졸업 처리됩니다!
+        </p>
+        <div id="wrong-list"></div>
+      </div>
+    </div>
+
+    <!-- 4. AI 스터디 튜터 탭 -->
+    <div id="tab-ai" class="tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span>🤖 CERT.DEV AI 스터디 튜터</span>
+          <span style="font-size: 0.8rem; color: var(--accent-green);">● 온라인 답변 대기중</span>
+        </div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV AI 튜터</strong>입니다. 🤖✨<br><br>헷갈리는 컴퓨터/IT 개념(예: CPU, RAM, OSI 7계층, 데이터베이스, SQL, IP주소 등)이나 공부 꿀팁이 궁금하다면 무엇이든 질문해 주세요!</div>
+          </div>
+          <div class="quick-prompts">
+            <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM의 차이가 뭐야?')">💡 RAM vs ROM 차이</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('데이터베이스 키(Key) 종류 쉽게 설명해줘')">🔑 DB 기본키/외래키</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('자격증 단기 합격 공부법 알려줘')">🔥 단기 합격 공부법</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('공부하기 싫을 때 동기부여 한마디 해줘')">💪 동기부여 한마디</button>
+          </div>
+          <div class="chat-input-box">
+            <input type="text" id="chat-input" placeholder="궁금한 용어나 질문을 입력하세요... (예: 프로토콜이 뭐야?)" onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()" style="white-space: nowrap;">전송</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 실전 기출문제 20문제 데이터
+    const defaultQuestions = [
+      {
+        q: "다음 중 컴퓨터의 중앙처리장치(CPU)를 구성하는 핵심 요소가 아닌 것은?",
+        options: ["제어장치 (Control Unit)", "연산장치 (ALU)", "레지스터 (Register)", "보조기억장치 (SSD)"],
+        answer: 3,
+        exp: "CPU는 제어장치, 연산장치, 레지스터로 구성되며, SSD는 데이터를 영구 저장하는 보조기억장치입니다."
+      },
+      {
+        q: "전원이 꺼지면 저장된 내용이 모두 사라지는 휘발성 메모리는 무엇인가요?",
+        options: ["ROM", "RAM", "HDD", "USB 메모리"],
+        answer: 1,
+        exp: "RAM(Random Access Memory)은 전원이 차단되면 데이터가 지워지는 휘발성 주기억장치입니다."
+      },
+      {
+        q: "인터넷에서 웹 브라우저와 웹 서버 간에 하이퍼텍스트 문서를 전송하기 위해 사용하는 표준 프로토콜은?",
+        options: ["FTP", "SMTP", "HTTP / HTTPS", "SSH"],
+        answer: 2,
+        exp: "HTTP(HyperText Transfer Protocol)는 웹 데이터를 주고받기 위한 표준 통신 규약입니다."
+      },
+      {
+        q: "다음 중 운영체제(OS)의 주요 역할로 가장 거리가 먼 것은?",
+        options: ["프로세스 관리", "메모리 할당 및 관리", "컴퓨터 부품의 물리적 조립", "입출력 장치 제어"],
+        answer: 2,
+        exp: "운영체제는 하드웨어와 사용자 사이에서 자원을 효율적으로 관리하는 시스템 소프트웨어입니다."
+      },
+      {
+        q: "데이터베이스에서 테이블의 각 행(가로줄)을 의미하며, 튜플(Tuple)이라고도 부르는 용어는?",
+        options: ["속성 (Attribute)", "레코드 (Record)", "도메인 (Domain)", "스키마 (Schema)"],
+        answer: 1,
+        exp: "관계형 데이터베이스에서 행(가로)은 레코드(튜플), 열(세로)은 필드(속성)라고 합니다."
+      },
+      {
+        q: "CPU와 주기억장치(RAM) 사이에 위치하여 속도 차이를 줄여주는 고속 메모리는?",
+        options: ["캐시 메모리 (Cache)", "가상 메모리 (Virtual)", "플래시 메모리 (Flash)", "자기 테이프"],
+        answer: 0,
+        exp: "캐시 메모리는 빠른 CPU와 상대적으로 느린 RAM 사이의 병목현상을 줄여주는 초고속 메모리입니다."
+      },
+      {
+        q: "관계형 데이터베이스에서 각 행(레코드)을 고유하게 식별할 수 있으며, 중복이나 NULL 값을 가질 수 없는 키는?",
+        options: ["외래키 (Foreign Key)", "기본키 (Primary Key)", "후보키 (Candidate Key)", "대체키 (Alternate Key)"],
+        answer: 1,
+        exp: "기본키(Primary Key)는 테이블 내의 모든 레코드를 유일하게 구분하며 NULL 값을 허용하지 않습니다."
+      },
+      {
+        q: "데이터베이스에서 원하는 데이터를 조회(검색)할 때 사용하는 SQL 명령어는?",
+        options: ["INSERT", "UPDATE", "DELETE", "SELECT"],
+        answer: 3,
+        exp: "SELECT는 데이터 조회, INSERT는 삽입, UPDATE는 수정, DELETE는 삭제 명령어입니다."
+      },
+      {
+        q: "다음 중 컴퓨터의 데이터 표현 단위 크기가 작은 것부터 큰 순서대로 올바르게 나열된 것은?",
+        options: ["Bit → Byte → KB → MB → GB", "Byte → Bit → KB → GB → MB", "Bit → KB → Byte → MB → GB", "Byte → KB → Bit → MB → GB"],
+        answer: 0,
+        exp: "1Byte = 8Bit이며, 이후 1024배씩 증가하여 KB → MB → GB → TB 순서로 커집니다."
+      },
+      {
+        q: "네트워크 통신 모델인 OSI 7계층 중 가장 최하위 계층으로, 전기적·물리적 신호 전송을 담당하는 계층은?",
+        options: ["응용 계층 (Application)", "전송 계층 (Transport)", "네트워크 계층 (Network)", "물리 계층 (Physical)"],
+        answer: 3,
+        exp: "OSI 7계층은 물리(1) - 데이터링크(2) - 네트워크(3) - 전송(4) - 세션(5) - 표현(6) - 응용(7) 계층으로 이루어집니다."
+      },
+      {
+        q: "도메인 이름(예: www.google.com)을 컴퓨터가 이해할 수 있는 IP 주소로 변환해 주는 시스템은?",
+        options: ["DHCP", "DNS", "ARP", "NAT"],
+        answer: 1,
+        exp: "DNS(Domain Name System)는 사람이 읽기 쉬운 도메인 주소를 숫자로 된 IP 주소로 바꿔줍니다."
+      },
+      {
+        q: "스프레드시트(엑셀)에서 지정한 조건을 만족하는 셀의 개수를 구하는 함수는?",
+        options: ["SUMIF", "AVERAGEIF", "COUNTIF", "VLOOKUP"],
+        answer: 2,
+        exp: "COUNTIF(범위, 조건)는 특정 조건에 맞는 셀의 개수를 세어주는 함수입니다."
+      },
+      {
+        q: "다음 중 악성 소프트웨어(Malware)의 일종으로, 사용자의 파일을 암호화한 뒤 복호화 대가로 금전을 요구하는 공격은?",
+        options: ["피싱 (Phishing)", "랜섬웨어 (Ransomware)", "스니핑 (Sniffing)", "디도스 (DDoS)"],
+        answer: 1,
+        exp: "랜섬웨어(Ransom + Software)는 시스템을 잠그거나 데이터를 암호화해 몸값을 요구하는 악성코드입니다."
+      },
+      {
+        q: "자료구조 중 가장 나중에 들어온 데이터가 가장 먼저 나가는 후입선출(LIFO) 방식의 구조는?",
+        options: ["큐 (Queue)", "스택 (Stack)", "트리 (Tree)", "그래프 (Graph)"],
+        answer: 1,
+        exp: "스택(Stack)은 접시를 쌓아 올리는 것과 같은 후입선출(LIFO) 구조이며, 큐(Queue)는 선입선출(FIFO)입니다."
+      },
+      {
+        q: "부팅 시 하드웨어를 점검하고 운영체제를 주기억장치에 불러오는 역할을 하며, ROM에 저장된 프로그램은?",
+        options: ["컴파일러 (Compiler)", "바이오스 (BIOS)", "디바이스 드라이버", "백신 프로그램"],
+        answer: 1,
+        exp: "BIOS(Basic Input/Output System)는 컴퓨터 전원을 켰을 때 가장 먼저 실행되어 하드웨어를 초기화합니다."
+      },
+      {
+        q: "보조기억장치의 일부 공간을 마치 주기억장치(RAM)처럼 확장하여 사용할 수 있게 해주는 메모리 관리 기법은?",
+        options: ["가상 메모리 (Virtual Memory)", "버퍼 메모리 (Buffer)", "플래시 메모리 (Flash)", "레지스터 (Register)"],
+        answer: 0,
+        exp: "가상 메모리는 실제 RAM 용량보다 큰 프로그램을 실행할 수 있도록 디스크 일부를 메모리처럼 활용하는 기법입니다."
+      },
+      {
+        q: "소프트웨어 저작권과 관련하여, 일정 기간 무료로 사용해 본 뒤 계속 사용하려면 비용을 지불해야 하는 소프트웨어는?",
+        options: ["프리웨어 (Freeware)", "셰어웨어 (Shareware)", "오픈소스 (Open Source)", "퍼블릭 도메인"],
+        answer: 1,
+        exp: "셰어웨어는 기능이나 사용 기간에 제한을 두고 배포하는 소프트웨어로, 정식 사용을 위해 구매가 필요합니다."
+      },
+      {
+        q: "하나의 물리적 네트워크 안에서 IP 주소를 효율적으로 나누어 쓰기 위해 네트워크 부분과 호스트 부분을 구분하는 값은?",
+        options: ["게이트웨이 (Gateway)", "서브넷 마스크 (Subnet Mask)", "MAC 주소", "포트 번호 (Port)"],
+        answer: 1,
+        exp: "서브넷 마스크는 IP 주소에서 네트워크 영역과 호스트 영역을 구분하기 위해 사용됩니다."
+      },
+      {
+        q: "웹 페이지의 뼈대(구조)를 만드는 마크업 언어는 HTML이고, 웹 페이지의 디자인과 스타일을 담당하는 언어는?",
+        options: ["SQL", "CSS", "Python", "C++"],
+        answer: 1,
+        exp: "CSS(Cascading Style Sheets)는 HTML로 작성된 문서의 색상, 크기, 레이아웃 등 스타일을 꾸며줍니다."
+      },
+      {
+        q: "프로그래밍에서 소스 코드를 한 줄씩 읽어가며 바로 실행하는 번역기는 무엇인가요?",
+        options: ["컴파일러 (Compiler)", "인터프리터 (Interpreter)", "어셈블러 (Assembler)", "링커 (Linker)"],
+        answer: 1,
+        exp: "인터프리터(예: Python, JavaScript)는 코드를 한 줄씩 번역해 실행하며, 컴파일러(예: C, C++)는 전체를 한 번에 번역합니다."
+      }
+    ];
+
+    // 상태 변수 (버전 키 업데이트로 20문제 즉시 반영)
+    let questions = JSON.parse(localStorage.getItem('cert_questions_v2')) || defaultQuestions;
+    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v2')) || [];
+    let todos = JSON.parse(localStorage.getItem('cert_todos_v2')) || [
+      { text: "목표 자격증 시험 일정 등록하기", done: false },
+      { text: "실전 기출 20문제 풀고 오답노트 확인하기", done: false }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    // 오답 재도전 상태 변수
+    let retryList = [];
+    let retryIdx = 0;
+    let retryAnswered = false;
+
+    // 타이머 변수
+    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v2')) || 0;
+    let timerInterval = null;
+
+    // 초기화 실행
+    window.onload = function() {
+      loadDDay();
+      renderTodos();
+      updateTimerDisplay();
+      renderQuestion();
+      renderWrongNotes();
+    };
+
+    // 탭 전환
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        // 코드로 탭 전환 시 해당 버튼 활성화
+        const indexMap = { planner: 0, quiz: 1, wrong: 2, ai: 3 };
+        document.querySelectorAll('.tab-btn')[indexMap[tabName]].classList.add('active');
+      }
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    // D-Day 기능
+    function saveDDay() {
+      const name = document.getElementById('input-cert-name').value.trim();
+      const date = document.getElementById('input-cert-date').value;
+      if (!name || !date) {
+        alert("자격증 이름과 시험 날짜를 모두 입력해 주세요!");
+        return;
+      }
+      localStorage.setItem('cert_dday_info_v2', JSON.stringify({ name, date }));
+      loadDDay();
+    }
+
+    function loadDDay() {
+      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v2'));
+      if (!saved) return;
+
+      document.getElementById('display-cert-name').innerText = saved.name;
+      document.getElementById('display-target-date').innerText = `시험일: ${saved.date}`;
+      document.getElementById('input-cert-name').value = saved.name;
+      document.getElementById('input-cert-date').value = saved.date;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(saved.date);
+      target.setHours(0, 0, 0, 0);
+
+      const diffTime = target - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      const ddayEl = document.getElementById('display-dday');
+      if (diffDays > 0) {
+        ddayEl.innerText = `D-${diffDays}`;
+        ddayEl.style.color = 'var(--accent-blue)';
+      } else if (diffDays === 0) {
+        ddayEl.innerText = `D-DAY! 🔥`;
+        ddayEl.style.color = 'var(--accent-green)';
+      } else {
+        ddayEl.innerText = `D+${Math.abs(diffDays)}`;
+        ddayEl.style.color = 'var(--text-sub)';
+      }
+    }
+
+    // 타이머 기능
+    function updateTimerDisplay() {
+      const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').innerText = `${hrs}:${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        localStorage.setItem('cert_timer_v2', timerSeconds);
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = 0;
+      localStorage.setItem('cert_timer_v2', 0);
+      updateTimerDisplay();
+    }
+
+    // 투두리스트 기능
+    function renderTodos() {
+      const listEl = document.getElementById('todo-list');
+      listEl.innerHTML = '';
+      let doneCount = 0;
+
+      todos.forEach((todo, idx) => {
+        if (todo.done) doneCount++;
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (todo.done ? ' done' : '');
+        li.innerHTML = `
+          <div class="todo-left" onclick="toggleTodo(${idx})">
+            <input type="checkbox" ${todo.done ? 'checked' : ''} style="width:16px; height:16px; accent-color: var(--accent-green);">
+            <span>${escapeHtml(todo.text)}</span>
+          </div>
+          <button class="delete-btn" onclick="deleteTodo(${idx})">✕</button>
+        `;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById('todo-progress').innerText = `${doneCount} / ${todos.length} 완료`;
+      localStorage.setItem('cert_todos_v2', JSON.stringify(todos));
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      todos.push({ text, done: false });
+      input.value = '';
+      renderTodos();
+    }
+
+    function toggleTodo(idx) {
+      todos[idx].done = !todos[idx].done;
+      renderTodos();
+    }
+
+    function deleteTodo(idx) {
+      todos.splice(idx, 1);
+      renderTodos();
+    }
+
+    // 퀴즈 기능
+    function renderQuestion() {
+      answered = false;
+      document.getElementById('next-btn').style.display = 'none';
+      document.getElementById('explanation-box').style.display = 'none';
+
+      if (currentIdx >= questions.length) {
+        document.getElementById('quiz-progress').innerText = `퀴즈 완료!`;
+        document.getElementById('question-text').innerHTML = `🎉 모든 ${questions.length}문제를 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${questions.length}점 (틀린 문제는 오답노트에 저장되었습니다)</span>`;
+        document.getElementById('options-container').innerHTML = `
+          <button class="btn btn-primary" onclick="restartQuiz()" style="width:100%; padding:14px; margin-bottom:8px;">🔄 처음부터 다시 풀기</button>
+          <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%; padding:14px;">🚨 틀린 문제만 바로 복습하기</button>
+        `;
+        return;
+      }
+
+      const currentQ = questions[currentIdx];
+      document.getElementById('quiz-progress').innerText = `문제 ${currentIdx + 1} / ${questions.length}`;
+      document.getElementById('quiz-score').innerText = `현재 점수: ${score}점`;
+      document.getElementById('question-text').innerText = `Q${currentIdx + 1}. ${currentQ.q}`;
+
+      const optContainer = document.getElementById('options-container');
+      optContainer.innerHTML = '';
+
+      currentQ.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = `${i + 1}. ${opt}`;
+        btn.onclick = () => checkAnswer(i, btn);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selectedIdx, btnEl) {
+      if (answered) return;
+      answered = true;
+
+      const currentQ = questions[currentIdx];
+      const buttons = document.querySelectorAll('#options-container .option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      if (selectedIdx === currentQ.answer) {
+        btnEl.classList.add('correct');
+        score++;
+        document.getElementById('quiz-score').innerText = `현재 점수: ${score}점`;
+      } else {
+        btnEl.classList.add('wrong');
+        buttons[currentQ.answer].classList.add('correct');
+        saveWrongNote(currentQ);
+      }
+
+      const expBox = document.getElementById('explanation-box');
+      expBox.innerHTML = `<strong>💡 해설:</strong> ${escapeHtml(currentQ.exp)}`;
+      expBox.style.display = 'block';
+      document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+      currentIdx++;
+      renderQuestion();
+    }
+
+    function restartQuiz() {
+      currentIdx = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    function addCustomQuestion() {
+      const q = document.getElementById('new-q').value.trim();
+      const o1 = document.getElementById('new-opt1').value.trim();
+      const o2 = document.getElementById('new-opt2').value.trim();
+      const o3 = document.getElementById('new-opt3').value.trim();
+      const o4 = document.getElementById('new-opt4').value.trim();
+      const ans = parseInt(document.getElementById('new-ans').value);
+      const exp = document.getElementById('new-exp').value.trim() || "해설이 등록되지 않았습니다.";
+
+      if (!q || !o1 || !o2 || !o3 || !o4) {
+        alert("문제와 4개의 보기를 모두 입력해 주세요!");
+        return;
+      }
+
+      questions.push({ q, options: [o1, o2, o3, o4], answer: ans, exp });
+      localStorage.setItem('cert_questions_v2', JSON.stringify(questions));
+
+      ['new-q', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
+      alert(`새 문제가 추가되었습니다! (총 ${questions.length}문제)`);
+      renderQuestion();
+    }
+
+    // 오답노트 관리 및 다시 풀기 기능
+    function saveWrongNote(qObj) {
+      const exists = wrongNotes.some(item => item.q === qObj.q);
+      if (!exists) {
+        wrongNotes.unshift(qObj);
+        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        renderWrongNotes();
+      }
+    }
+
+    function renderWrongNotes() {
+      const listEl = document.getElementById('wrong-list');
+      document.getElementById('wrong-badge').innerText = wrongNotes.length;
+
+      if (wrongNotes.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-sub);">아직 틀린 문제가 없어요! 아주 잘하고 있어요 👍</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      wrongNotes.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'wrong-card';
+        div.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div class="wrong-q">Q. ${escapeHtml(item.q)}</div>
+            <button class="btn btn-outline" onclick="deleteWrongNote(${idx})" style="padding:4px 8px; font-size:0.75rem; white-space:nowrap;">암기 완료 ✕</button>
+          </div>
+          <div class="wrong-ans">✔ 정답: ${escapeHtml(item.options[item.answer])}</div>
+          <div class="wrong-exp">💡 ${escapeHtml(item.exp)}</div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function deleteWrongNote(idx) {
+      wrongNotes.splice(idx, 1);
+      localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+      renderWrongNotes();
+    }
+
+    function clearWrongNotes() {
+      if (wrongNotes.length === 0) return;
+      if (confirm("오답노트를 모두 비우시겠습니까?")) {
+        wrongNotes = [];
+        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        renderWrongNotes();
+      }
+    }
+
+    // 오답 다시 풀기 모드 시작
+    function startRetryMode() {
+      if (wrongNotes.length === 0) {
+        alert("다시 풀 오답 문제가 없습니다! 먼저 퀴즈를 풀어보세요 😊");
+        return;
+      }
+      retryList = [...wrongNotes]; // 현재 오답 복사
+      retryIdx = 0;
+      document.getElementById('wrong-list-card').style.display = 'none';
+      document.getElementById('retry-quiz-card').style.display = 'block';
+      renderRetryQuestion();
+    }
+
+    function exitRetryMode() {
+      document.getElementById('retry-quiz-card').style.display = 'none';
+      document.getElementById('wrong-list-card').style.display = 'block';
+      renderWrongNotes();
+    }
+
+    function renderRetryQuestion() {
+      retryAnswered = false;
+      document.getElementById('retry-next-btn').style.display = 'none';
+      document.getElementById('retry-explanation-box').style.display = 'none';
+
+      if (retryIdx >= retryList.length) {
+        document.getElementById('retry-progress').innerText = `복습 완료!`;
+        document.getElementById('retry-question-text').innerHTML = `🎉 오답노트 복습을 모두 마쳤습니다!<br><span style="font-size:0.9rem; color:var(--text-sub); font-weight:normal;">맞힌 문제는 오답노트에서 자동으로 졸업 처리되었습니다.</span>`;
+        document.getElementById('retry-options-container').innerHTML = `
+          <button class="btn btn-purple" onclick="exitRetryMode()" style="width:100%; padding:14px;">📋 오답노트 목록 확인하기</button>
+        `;
+        return;
+      }
+
+      const currentQ = retryList[retryIdx];
+      document.getElementById('retry-progress').innerText = `오답 복습 ${retryIdx + 1} / ${retryList.length}`;
+      document.getElementById('retry-question-text').innerText = `Q. ${currentQ.q}`;
+
+      const optContainer = document.getElementById('retry-options-container');
+      optContainer.innerHTML = '';
+
+      currentQ.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = `${i + 1}. ${opt}`;
+        btn.onclick = () => checkRetryAnswer(i, btn, currentQ);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function checkRetryAnswer(selectedIdx, btnEl, currentQ) {
+      if (retryAnswered) return;
+      retryAnswered = true;
+
+      const buttons = document.querySelectorAll('#retry-options-container .option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const expBox = document.getElementById('retry-explanation-box');
+
+      if (selectedIdx === currentQ.answer) {
+        btnEl.classList.add('correct');
+        // 맞혔으므로 실제 wrongNotes 배열에서 제거(졸업)
+        wrongNotes = wrongNotes.filter(item => item.q !== currentQ.q);
+        localStorage.setItem('cert_wrong_v2', JSON.stringify(wrongNotes));
+        document.getElementById('wrong-badge').innerText = wrongNotes.length;
+
+        expBox.innerHTML = `<strong>🎓 정답입니다! 오답노트에서 졸업했습니다!</strong><br>💡 ${escapeHtml(currentQ.exp)}`;
+      } else {
+        btnEl.classList.add('wrong');
+        buttons[currentQ.answer].classList.add('correct');
+        expBox.innerHTML = `<strong>😅 아쉽네요! 오답노트에 남겨둘게요.</strong><br>💡 ${escapeHtml(currentQ.exp)}`;
+      }
+
+      expBox.style.display = 'block';
+      document.getElementById('retry-next-btn').style.display = 'inline-block';
+    }
+
+    function nextRetryQuestion() {
+      retryIdx++;
+      renderRetryQuestion();
+    }
+
+    // AI 스터디 튜터 질의응답 기능
+    function askAiCurrentQuestion() {
+      if (currentIdx >= questions.length) return;
+      const currentQ = questions[currentIdx];
+      switchTab('ai');
+      const query = `"${currentQ.q}" 이 문제의 핵심 개념과 정답이 왜 "${currentQ.options[currentQ.answer]}"인지 쉽게 설명해줘!`;
+      addChatMessage(query, 'user');
+      setTimeout(() => {
+        const reply = `📌 **문제 핵심 해설입니다!**\n\n질문하신 문제의 정답은 **[${currentQ.options[currentQ.answer]}]** 입니다.\n\n💡 **이해하기 쉬운 설명:**\n${currentQ.exp}\n\n시험에서는 보기 문장을 살짝 바꾸어 출제하는 경우가 많으니, 정답 키워드와 해설을 꼭 함께 기억해 두세요! 더 궁금한 용어가 있다면 물어봐 주세요 😊`;
+        addChatMessage(reply, 'ai');
+      }, 450);
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      sendChat();
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      addChatMessage(text, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const response = generateAiResponse(text);
+        addChatMessage(response, 'ai');
+      }, 450);
+    }
+
+    function addChatMessage(text, sender) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (sender === 'user' ? 'msg-user' : 'msg-ai');
+      div.innerHTML = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // 내장 스마트 AI 지식 베이스 응답 생성기
+    function generateAiResponse(query) {
+      const q = query.toLowerCase();
+
+      // 1. 기출문제 은행에서 관련 키워드 자동 검색
+      const matchedQuestion = questions.find(item => 
+        q.includes(item.q.slice(0, 8).toLowerCase()) || 
+        item.options.some(opt => q.length >= 2 && opt.toLowerCase().includes(q.replace(/[^a-z가-힣0-9]/g, '')))
+      );
+
+      if (q.includes('ram') || q.includes('rom') || q.includes('메모리') || q.includes('휘발성')) {
+        return "🧠 **RAM vs ROM 완벽 정리!**\n\n• **RAM (휘발성 메모리):** 컴퓨터가 작업할 때 데이터를 임시로 올려두는 책상 같은 공간이에요. 전원이 꺼지면 내용이 모두 사라집니다!\n• **ROM (비휘발성 메모리):** 전원이 꺼져도 내용이 지워지지 않아요. 컴퓨터를 켤 때 필요한 BIOS 같은 기본 정보가 저장됩니다.\n\n👉 암기 팁: **R**AM은 날아간다(**R**un away), **R**OM은 남는다!";
+      }
+      if (q.includes('cpu') || q.includes('중앙처리') || q.includes('캐시')) {
+        return "⚙️ **CPU(중앙처리장치) 핵심 요약**\n\nCPU는 컴퓨터의 두뇌로 크게 3가지로 구성됩니다:\n1. **제어장치:** 명령어를 해석하고 각 장치에 지시를 내림\n2. **연산장치(ALU):** 사칙연산과 논리연산을 계산함\n3. **레지스터:** CPU 내부에 있는 초고속 임시 기억공간\n\n💡 참고로 **캐시 메모리**는 CPU와 RAM 사이에서 속도 차이를 줄여주는 다리 역할을 해요!";
+      }
+      if (q.includes('데이터베이스') || q.includes('키') || q.includes('기본키') || q.includes('외래키') || q.includes('sql')) {
+        return "🗄️ **데이터베이스(DB) & SQL 핵심 개념**\n\n• **레코드(튜플):** 테이블의 가로줄(행)\n• **필드(속성):** 테이블의 세로줄(열)\n• **기본키(Primary Key):** 주민등록번호처럼 중복되지 않고 비어있을(NULL) 수 없는 고유 식별자!\n• **외래키(Foreign Key):** 다른 테이블의 기본키를 참조하여 두 테이블을 연결해 주는 키\n• **SQL 주요 명령어:** 조회(`SELECT`), 추가(`INSERT`), 수정(`UPDATE`), 삭제(`DELETE`)";
+      }
+      if (q.includes('osi') || q.includes('네트워크') || q.includes('프로토콜') || q.includes('ip') || q.includes('dns')) {
+        return "🌐 **네트워크 핵심 개념 정리**\n\n• **프로토콜:** 컴퓨터끼리 통신하기 위한 약속(규칙)입니다. (웹은 `HTTP`, 파일전송은 `FTP`)\n• **DNS:** `www.naver.com` 같은 영문 주소를 숫자로 된 `IP 주소`로 바꿔주는 전화번호부 역할!\n• **OSI 7계층 암기법 (아래서부터):** **물-데-네-전-세-표-응** (물리-데이터링크-네트워크-전송-세션-표현-응용)";
+      }
+      if (q.includes('스택') || q.includes('큐') || q.includes('자료구조')) {
+        return "📚 **스택(Stack) vs 큐(Queue)**\n\n• **스택 (LIFO - 후입선출):** 프링글스 통처럼 나중에 넣은 데이터가 가장 먼저 나옵니다. (예: 브라우저 뒤로가기)\n• **큐 (FIFO - 선입선출):** 맛집 줄서기처럼 먼저 들어온 데이터가 가장 먼저 나옵니다. (예: 프린터 인쇄 대기열)";
+      }
+      if (q.includes('공부법') || q.includes('합격') || q.includes('팁') || q.includes('어떻게')) {
+        return "🔥 **자격증 단기 합격 3단계 황금 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 이론서만 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 기출 20문제를 풀며 어떤 개념이 자주 나오는지 감을 잡으세요.\n2️⃣ **오답노트 집중 공략:** 맞힌 문제는 과감히 넘어가고, [오답노트]에 쌓인 문제만 3번 반복해서 졸업시키세요.\n3️⃣ **순공 타이머 활용:** 하루 30분이라도 타이머를 켜고 스마트폰 알림을 끈 채 몰입해 보세요!";
+      }
+      if (q.includes('동기부여') || q.includes('힘들') || q.includes('싫어') || q.includes('응원')) {
+        return "💪 **할 수 있어요! 지금 이 순간이 합격으로 가는 과정입니다!**\n\n자격증 공부는 '완벽하게 다 맞히는 시험'이 아니라 **'합격 기준점만 넘기면 되는 게임'**이에요! 오늘 푼 문제 하나, 오답노트에서 지운 문제 하나가 합격 확률을 1%씩 높이고 있습니다. 물 한 잔 마시고 딱 10분만 더 집중해 볼까요? 화이팅! 🚀✨";
+      }
+      if (matchedQuestion) {
+        return `🔍 **관련 기출 개념을 찾았어요!**\n\n**문제:** ${matchedQuestion.q}\n**정답:** ${matchedQuestion.options[matchedQuestion.answer]}\n\n💡 **해설:** ${matchedQuestion.exp}`;
+      }
+
+      return `좋은 질문이에요! 😊 **"${query}"**에 대해 정리해 드릴게요.\n\n자격증 시험에서는 해당 개념의 **① 정의(무엇을 하는 기능인지)**와 **② 반대되거나 비교되는 개념과의 차이점**을 구분하는 문제가 자주 출제됩니다.\n\n혹시 구체적인 용어(예: \`RAM\`, \`CPU\`, \`기본키\`, \`SQL\`, \`DNS\`, \`스택\`, \`단기 합격 공부법\`)를 키워드로 물어봐 주시면 더욱 자세한 암기 팁을 알려드릴 수 있어요!`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
