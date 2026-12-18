@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>CERT.DEV v3.0 - 자격증별 맞춤형 AI 합격 도우미</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CERT.DEV v4.0 - 자격증별 맞춤형 기출형 연습 앱</title>
   <style>
     :root {
       --bg-main: #0d1117;
@@ -22,20 +23,27 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      width: 100%;
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      line-height: 1.6;
-      padding: 20px;
+      padding: 14px;
       min-height: 100vh;
     }
 
     .container {
       max-width: 900px;
       margin: 0 auto;
+      width: 100%;
     }
 
     /* 헤더 */
@@ -43,15 +51,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 20px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px;
     }
 
     .logo {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--accent-blue);
       display: flex;
@@ -61,47 +69,46 @@
 
     .logo span {
       color: var(--accent-green);
-      font-size: 0.85rem;
+      font-size: 0.72rem;
       background: rgba(63, 185, 80, 0.15);
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
+      font-weight: 700;
     }
 
-    /* 탭 네비게이션 */
+    .header-sub {
+      color: var(--text-sub);
+      font-size: 0.8rem;
+    }
+
+    /* 상단 3단 탭 */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       background: var(--bg-card);
-      padding: 6px;
+      padding: 5px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 650px) {
-      .tabs { grid-template-columns: repeat(2, 1fr); }
+      margin-bottom: 18px;
     }
 
     .tab-btn {
-      padding: 12px 8px;
+      min-height: 44px;
+      padding: 8px 6px;
       border: none;
       background: transparent;
       color: var(--text-sub);
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-    }
-
-    .tab-btn:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.05);
+      gap: 5px;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -109,80 +116,66 @@
       color: #0d1117;
     }
 
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
+    .tab-content { display: none; animation: fadeIn 0.25s ease; }
+    .tab-content.active { display: block; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 카드 공통 */
+    /* 카드 */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
 
     .card-title {
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--text-main);
       flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 자격증 선택 버튼 (5개 분리: 전기기능사 vs 전기기사 구분) */
+    .cert-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 650px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    /* 자격증 카테고리 선택 바 */
-    .cert-selector-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    @media (max-width: 720px) {
+    @media (max-width: 760px) {
       .cert-selector-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .cert-cat-btn {
-      padding: 12px 10px;
+      min-height: 58px;
+      padding: 10px 8px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text-sub);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
       transition: all 0.2s;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
-    .cert-cat-btn:hover {
-      border-color: var(--accent-blue);
-      color: var(--text-main);
+    .cert-cat-btn span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 400;
+      margin-top: 2px;
+      color: var(--text-sub);
     }
 
     .cert-cat-btn.selected {
@@ -192,184 +185,84 @@
       box-shadow: 0 0 0 1px var(--accent-blue);
     }
 
-    /* D-Day 섹션 */
-    .dday-display {
-      text-align: center;
-      padding: 16px 0;
-    }
+    .cert-cat-btn.selected span { color: var(--text-main); }
 
-    .cert-name-badge {
-      display: inline-block;
-      background: rgba(188, 140, 255, 0.15);
-      color: var(--accent-purple);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .dday-number {
-      font-size: 2.8rem;
-      font-weight: 800;
-      color: var(--accent-blue);
-      letter-spacing: -1px;
-    }
-
-    .dday-inputs {
+    /* 메타 뱃지 (출처·과목·난이도) */
+    .meta-badges {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
-    /* 입력창 및 버튼 */
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+    .badge {
+      padding: 3px 8px;
       border-radius: 8px;
-      color: var(--text-main);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent-blue);
-    }
-
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent-blue); color: #0d1117; }
-    .btn-green { background: var(--accent-green); color: #0d1117; }
-    .btn-purple { background: var(--accent-purple); color: #0d1117; }
-    .btn-red { background: rgba(248, 81, 73, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-
-    /* 타이머 섹션 */
-    .timer-box {
-      text-align: center;
-      padding: 16px 0;
-    }
-
-    .timer-time {
-      font-size: 2.6rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--accent-green);
-      font-variant-numeric: tabular-nums;
-      margin: 10px 0 18px;
-    }
-
-    .timer-controls {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    /* 투두리스트 */
-    .todo-input-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .todo-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .todo-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      background: var(--bg-input);
-      padding: 12px 14px;
+      gap: 4px;
+    }
+
+    .badge-source { background: rgba(210, 153, 34, 0.18); color: var(--accent-yellow); border: 1px solid rgba(210, 153, 34, 0.4); }
+    .badge-subject { background: rgba(188, 140, 255, 0.16); color: var(--accent-purple); border: 1px solid rgba(188, 140, 255, 0.35); }
+    .badge-level { background: rgba(63, 185, 80, 0.16); color: var(--accent-green); border: 1px solid rgba(63, 185, 80, 0.35); }
+
+    /* 신뢰도 안내 배너 */
+    .notice-bar {
+      background: rgba(210, 153, 34, 0.08);
+      border: 1px solid rgba(210, 153, 34, 0.28);
+      color: var(--text-sub);
+      font-size: 0.76rem;
+      padding: 8px 12px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      margin-top: 10px;
     }
 
-    .todo-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .todo-item.done span {
-      text-decoration: line-through;
-      color: var(--text-sub);
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: var(--text-sub);
-      cursor: pointer;
-      font-size: 1.1rem;
-      padding: 0 4px;
-    }
-    .delete-btn:hover { color: var(--accent-red); }
-
-    /* 퀴즈 섹션 */
+    /* 퀴즈 영역 */
     .quiz-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
       color: var(--text-sub);
-      font-size: 0.9rem;
       flex-wrap: wrap;
       gap: 8px;
     }
 
-    .category-tag {
-      background: rgba(188, 140, 255, 0.15);
-      color: var(--accent-purple);
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
     .quiz-question {
-      font-size: 1.12rem;
+      font-size: 1.03rem;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       background: var(--bg-input);
-      padding: 18px;
+      padding: 15px;
       border-radius: 10px;
       border-left: 4px solid var(--accent-blue);
+      word-break: keep-all;
     }
 
     .options-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .option-btn {
+      width: 100%;
+      min-height: 50px;
       text-align: left;
-      padding: 14px 16px;
+      padding: 12px 14px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.15s;
+      line-height: 1.4;
+      word-break: keep-all;
     }
 
     .option-btn:hover:not(:disabled) {
@@ -390,85 +283,125 @@
       color: var(--accent-red);
     }
 
-    /* 오답 vs 정답 비교 해설 박스 */
+    /* 비교 해설 박스 */
     .explanation-box {
-      margin-top: 18px;
-      padding: 16px;
+      margin-top: 16px;
+      padding: 14px;
       background: rgba(88, 166, 255, 0.08);
       border: 1px solid rgba(88, 166, 255, 0.3);
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       display: none;
     }
 
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    @media (max-width: 650px) {
+    @media (max-width: 620px) {
       .compare-grid { grid-template-columns: 1fr; }
     }
 
     .compare-card {
-      padding: 12px;
+      padding: 11px;
       border-radius: 8px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .compare-wrong { background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.4); }
+    .compare-wrong-title { color: var(--accent-red); font-weight: 700; margin-bottom: 4px; }
+    .compare-right { background: rgba(63, 185, 80, 0.12); border: 1px solid rgba(63, 185, 80, 0.4); }
+    .compare-right-title { color: var(--accent-green); font-weight: 700; margin-bottom: 4px; }
+
+    /* 결과 리포트 */
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 0.74rem; color: var(--text-sub); }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--accent-blue); margin-top: 2px; }
+
+    .weak-bar-row { margin-bottom: 10px; }
+    .weak-bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
+    .weak-bar-track { height: 8px; background: var(--bg-main); border-radius: 6px; overflow: hidden; }
+    .weak-bar-fill { height: 100%; border-radius: 6px; transition: width 0.4s; }
+
+    /* 버튼 및 입력 */
+    .btn {
+      min-height: 42px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary { background: var(--accent-blue); color: #0d1117; }
+    .btn-green { background: var(--accent-green); color: #0d1117; }
+    .btn-purple { background: var(--accent-purple); color: #0d1117; }
+    .btn-red { background: rgba(248, 81, 73, 0.2); color: var(--accent-red); border: 1px solid var(--accent-red); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input[type="text"], select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
       font-size: 0.88rem;
-      line-height: 1.5;
+      outline: none;
     }
 
-    .compare-wrong {
-      background: rgba(248, 81, 73, 0.12);
-      border: 1px solid rgba(248, 81, 73, 0.4);
-    }
-
-    .compare-wrong-title {
-      color: var(--accent-red);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .compare-right {
-      background: rgba(63, 185, 80, 0.12);
-      border: 1px solid rgba(63, 185, 80, 0.4);
-    }
-
-    .compare-right-title {
-      color: var(--accent-green);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    /* 오답노트 & 오답 다시 풀기 */
+    /* 오답노트 */
     .wrong-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent-red);
       border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
-    .wrong-q { font-weight: 700; margin-bottom: 10px; font-size: 1rem; }
-    .wrong-user-choice { color: var(--accent-red); font-size: 0.88rem; margin-bottom: 4px; }
-    .wrong-ans { color: var(--accent-green); font-size: 0.88rem; margin-bottom: 8px; }
-    .wrong-exp { color: var(--text-sub); font-size: 0.85rem; background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border); }
+    .wrong-q { font-weight: 700; margin-bottom: 8px; font-size: 0.94rem; word-break: keep-all; }
+    .wrong-user-choice { color: var(--accent-red); font-size: 0.83rem; margin-bottom: 4px; }
+    .wrong-ans { color: var(--accent-green); font-size: 0.83rem; margin-bottom: 6px; }
+    .wrong-exp { color: var(--text-sub); font-size: 0.81rem; background: var(--bg-card); padding: 9px; border-radius: 6px; border: 1px solid var(--border); }
 
     .badge-count {
       background: var(--accent-red);
       color: white;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       padding: 1px 6px;
       border-radius: 10px;
     }
 
-    /* AI 튜터 채팅 UI */
+    /* AI 튜터 */
     .chat-container {
       display: flex;
       flex-direction: column;
-      height: 430px;
+      height: 420px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -477,42 +410,38 @@
 
     .chat-messages {
       flex: 1;
-      padding: 16px;
+      padding: 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .msg {
-      max-width: 82%;
-      padding: 12px 15px;
+      max-width: 86%;
+      padding: 10px 13px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.87rem;
       line-height: 1.5;
       white-space: pre-wrap;
+      word-break: keep-all;
     }
 
-    .msg-ai {
-      align-self: flex-start;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-bottom-left-radius: 4px;
-    }
+    .msg-ai { align-self: flex-start; background: var(--bg-card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-user { align-self: flex-end; background: var(--accent-blue); color: #0d1117; font-weight: 600; border-bottom-right-radius: 4px; }
 
-    .msg-user {
-      align-self: flex-end;
-      background: var(--accent-blue);
-      color: #0d1117;
-      font-weight: 600;
-      border-bottom-right-radius: 4px;
+    .ai-disclaimer {
+      font-size: 0.72rem;
+      color: var(--accent-yellow);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(210, 153, 34, 0.35);
     }
 
     .quick-prompts {
       display: flex;
       gap: 6px;
-      padding: 10px 14px;
+      padding: 8px 10px;
       background: rgba(13, 17, 23, 0.5);
       border-top: 1px solid var(--border);
       overflow-x: auto;
@@ -522,127 +451,82 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--accent-purple);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 16px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .chip-btn:hover {
-      border-color: var(--accent-purple);
-      background: rgba(188, 140, 255, 0.15);
     }
 
     .chat-input-box {
       display: flex;
-      gap: 8px;
-      padding: 12px;
+      gap: 6px;
+      padding: 10px;
       background: var(--bg-card);
       border-top: 1px solid var(--border);
+    }
+
+    .quiz-footer-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="logo">💻 CERT.DEV <span>v3.0 MULTI-CERT</span></div>
-      <div style="color: var(--text-sub); font-size: 0.85rem;">자격증별 맞춤 기출 · 오답·정답 1:1 비교 · 오답 재도전 · AI 튜터</div>
+      <div class="logo">💻 CERT.DEV <span>v4.0 VERIFIED</span></div>
+      <div class="header-sub">시험 수준별 분리 · 출처 표시 · 약점 리포트 · 모바일 최적화</div>
     </header>
 
-    <!-- 탭 버튼 -->
+    <!-- 3단 핵심 탭 -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('planner', this)">📅 플래너</button>
-      <button class="tab-btn" onclick="switchTab('quiz', this)">📝 자격증 퀴즈</button>
+      <button class="tab-btn active" onclick="switchTab('quiz', this)">📝 퀴즈 풀기</button>
       <button class="tab-btn" onclick="switchTab('wrong', this)">🚨 오답노트 <span id="wrong-badge" class="badge-count">0</span></button>
       <button class="tab-btn" onclick="switchTab('ai', this)">🤖 AI 튜터</button>
     </div>
 
-    <!-- 1. 플래너 & 타이머 탭 -->
-    <div id="tab-planner" class="tab-content active">
-      <div class="grid-2">
-        <!-- D-Day 카드 -->
-        <div class="card">
-          <div class="card-title">🎯 목표 자격증 D-Day</div>
-          <div class="dday-display">
-            <div class="cert-name-badge" id="display-cert-name">목표 자격증을 설정하세요</div>
-            <div class="dday-number" id="display-dday">D-Day</div>
-            <div style="color: var(--text-sub); font-size: 0.85rem; margin-top: 4px;" id="display-target-date">시험 날짜를 선택해 주세요</div>
-          </div>
-          <div class="dday-inputs">
-            <input type="text" id="input-cert-name" placeholder="예: 산업설비기사 / 전기기능사 / 한국사 1급">
-            <div style="display: flex; gap: 8px;">
-              <input type="date" id="input-cert-date">
-              <button class="btn btn-primary" onclick="saveDDay()" style="white-space: nowrap;">저장</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 순공 타이머 카드 -->
-        <div class="card">
-          <div class="card-title">⏱️ 오늘의 순공 타이머</div>
-          <div class="timer-box">
-            <div style="color: var(--text-sub); font-size: 0.85rem;">집중해서 공부한 시간을 측정해보세요</div>
-            <div class="timer-time" id="timer-display">00:00:00</div>
-            <div class="timer-controls">
-              <button class="btn btn-green" onclick="startTimer()">▶ 시작</button>
-              <button class="btn btn-outline" onclick="pauseTimer()">⏸ 일시정지</button>
-              <button class="btn btn-red" onclick="resetTimer()">↺ 초기화</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 공부 플래너 체크리스트 -->
+    <!-- 1. 퀴즈 탭 -->
+    <div id="tab-quiz" class="tab-content active">
       <div class="card">
         <div class="card-title">
-          <span>✅ 오늘의 공부 체크리스트</span>
-          <span id="todo-progress" style="font-size: 0.85rem; color: var(--accent-green);">0 / 0 완료</span>
-        </div>
-        <div class="todo-input-group">
-          <input type="text" id="todo-input" placeholder="예: 산업설비기사 열역학 기출 풀기, 오답노트 복습..." onkeypress="if(event.key==='Enter') addTodo()">
-          <button class="btn btn-primary" onclick="addTodo()" style="white-space: nowrap;">+ 추가</button>
-        </div>
-        <ul class="todo-list" id="todo-list"></ul>
-      </div>
-    </div>
-
-    <!-- 2. 자격증별 기출문제 퀴즈 탭 -->
-    <div id="tab-quiz" class="tab-content">
-      <!-- 자격증 분야 선택 카드 -->
-      <div class="card" style="padding-bottom: 14px;">
-        <div class="card-title" style="margin-bottom: 12px;">
-          <span>📚 응시할 자격증 분야 선택</span>
-          <span style="font-size: 0.8rem; color: var(--text-sub);">분야를 누르면 해당 전공 문제가 새로 출제됩니다</span>
+          <span>📚 자격증 및 시험 수준 선택</span>
+          <span id="total-bank-info" style="font-size:0.78rem; color:var(--accent-green);"></span>
         </div>
         <div class="cert-selector-grid">
-          <button class="cert-cat-btn selected" id="cat-btn-facility" onclick="selectCategory('facility')">🔧 산업설비기사<br><span style="font-size:0.75rem; font-weight:normal;">열역학·공조·배관</span></button>
-          <button class="cert-cat-btn" id="cat-btn-electric" onclick="selectCategory('electric')">⚡ 전기기능사/기사<br><span style="font-size:0.75rem; font-weight:normal;">회로·전력·설비기준</span></button>
-          <button class="cert-cat-btn" id="cat-btn-it" onclick="selectCategory('it')">💻 컴활 / 정보처리<br><span style="font-size:0.75rem; font-weight:normal;">OS·DB·네트워크</span></button>
-          <button class="cert-cat-btn" id="cat-btn-history" onclick="selectCategory('history')">🏛️ 한국사능력검정<br><span style="font-size:0.75rem; font-weight:normal;">전근대~근현대사</span></button>
+          <button class="cert-cat-btn selected" id="cat-btn-facility" onclick="selectCategory('facility')">🔧 산업설비기사<span>기사급 · 열역학/공조/배관</span></button>
+          <button class="cert-cat-btn" id="cat-btn-elec_tech" onclick="selectCategory('elec_tech')">⚡ 전기기능사<span>기능사급 · 기초회로/설비</span></button>
+          <button class="cert-cat-btn" id="cat-btn-elec_eng" onclick="selectCategory('elec_eng')">🔌 전기기사<span>기사급 · 전력/자기/제어</span></button>
+          <button class="cert-cat-btn" id="cat-btn-it" onclick="selectCategory('it')">💻 컴활·정보처리<span>사무/IT · OS/DB/네트워크</span></button>
+          <button class="cert-cat-btn" id="cat-btn-history" onclick="selectCategory('history')">🏛️ 한국사능력검정<span>전근대~근현대사</span></button>
+        </div>
+        <div class="notice-bar">
+          ℹ️ <strong>출처 및 검수 안내:</strong> 본 앱의 기본 수록 문항은 실제 출제 기준을 바탕으로 제작된 <strong>‘기출형 연습문제’</strong>입니다. 법령·규정·수치 등 개정 가능성이 있는 내용은 반드시 최신 공식 교재 및 큐넷(Q-Net) 출제기준과 대조해 주세요.
         </div>
       </div>
 
-      <!-- 퀴즈 진행 카드 -->
+      <!-- 퀴즈 진행 및 결과 리포트 카드 -->
       <div class="card">
         <div class="quiz-header">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="quiz-progress">문제 1 / 12</span>
-            <span class="category-tag" id="current-cat-label">🔧 산업설비기사 / 공조냉동</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span id="quiz-score" style="color: var(--accent-green); font-weight: 600;">현재 점수: 0점</span>
-            <button class="btn btn-outline" onclick="generateNewQuizSession(true)" style="padding:4px 10px; font-size:0.8rem;">🔀 문제 다시 섞기</button>
+          <span id="quiz-progress" style="font-weight:700; color:var(--text-main);">문제 1 / 1</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="quiz-score" style="color:var(--accent-green); font-weight:700;">점수: 0</span>
+            <button class="btn btn-outline" onclick="generateNewQuizSession(true)" style="min-height:34px; padding:4px 10px; font-size:0.78rem;">🔀 다시 섞기</button>
           </div>
         </div>
+
         <div id="quiz-area">
+          <div class="meta-badges" id="question-meta"></div>
           <div class="quiz-question" id="question-text">문제를 불러오는 중...</div>
           <div class="options-list" id="options-container"></div>
           <div class="explanation-box" id="explanation-box"></div>
-          <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
-            <button class="btn btn-outline" onclick="askAiCurrentQuestion()" style="font-size: 0.85rem;">🤖 이 문제 AI에게 질문하기</button>
-            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display: none;">다음 문제 ➔</button>
+          <div class="quiz-footer-actions">
+            <button class="btn btn-outline" id="btn-ask-ai" onclick="askAiCurrentQuestion()" style="font-size:0.82rem;">🤖 이 문제 AI 해설 요청</button>
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;">다음 문제 ➔</button>
           </div>
         </div>
       </div>
@@ -650,87 +534,94 @@
       <!-- 나만의 문제 추가하기 -->
       <div class="card">
         <div class="card-title">
-          <span>➕ 현재 선택한 자격증에 나만의 문제 추가하기</span>
-          <span id="pool-count" style="font-size: 0.8rem; color: var(--text-sub);">현재 분야 보유 문제: 12문제</span>
+          <span>➕ 선택한 자격증에 나만의 연습문제 추가</span>
+          <span id="pool-count" style="font-size:0.78rem; color:var(--text-sub);"></span>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <input type="text" id="new-q" placeholder="문제를 입력하세요 (예: 카르노 사이클의 구성 과정으로 옳은 것은?)">
-          <div class="grid-2" style="gap: 8px;">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="new-q" placeholder="문제를 입력하세요">
+          <div class="grid-2">
+            <input type="text" id="new-subject" placeholder="과목명 (예: 열역학, 회로이론)">
+            <select id="new-level">
+              <option value="기초">난이도: 기초</option>
+              <option value="표준" selected>난이도: 표준</option>
+              <option value="심화">난이도: 심화</option>
+            </select>
+          </div>
+          <div class="grid-2">
             <input type="text" id="new-opt1" placeholder="보기 1">
             <input type="text" id="new-opt2" placeholder="보기 2">
             <input type="text" id="new-opt3" placeholder="보기 3">
             <input type="text" id="new-opt4" placeholder="보기 4">
           </div>
-          <div class="grid-2" style="gap: 8px;">
+          <div class="grid-2">
             <select id="new-ans">
               <option value="0">정답: 1번 보기</option>
               <option value="1">정답: 2번 보기</option>
               <option value="2">정답: 3번 보기</option>
               <option value="3">정답: 4번 보기</option>
             </select>
-            <input type="text" id="new-exp" placeholder="정답과 오답의 차이점/해설을 입력하세요">
+            <input type="text" id="new-exp" placeholder="해설 / 참고 개념">
           </div>
-          <button class="btn btn-green" onclick="addCustomQuestion()">현재 자격증 문제 은행에 추가하기</button>
+          <button class="btn btn-green" onclick="addCustomQuestion()">현재 자격증 문제 은행에 추가</button>
         </div>
       </div>
     </div>
 
-    <!-- 3. 오답노트 & 다시 풀기 탭 -->
+    <!-- 2. 오답노트 탭 -->
     <div id="tab-wrong" class="tab-content">
-      <!-- 오답 다시 풀기 퀴즈 영역 (기본 숨김) -->
-      <div class="card" id="retry-quiz-card" style="display: none; border-color: var(--accent-purple);">
+      <div class="card" id="retry-quiz-card" style="display:none; border-color:var(--accent-purple);">
         <div class="card-title">
-          <span style="color: var(--accent-purple);">🔥 오답노트 재도전 퀴즈 (랜덤 순서)</span>
-          <button class="btn btn-outline" onclick="exitRetryMode()" style="font-size: 0.8rem; padding: 5px 10px;">목록으로 돌아가기</button>
+          <span style="color:var(--accent-purple);">🔥 오답노트 재도전 (랜덤 순서)</span>
+          <button class="btn btn-outline" onclick="exitRetryMode()" style="min-height:34px; font-size:0.78rem; padding:4px 10px;">목록으로</button>
         </div>
         <div class="quiz-header">
           <span id="retry-progress">오답 1 / 1</span>
-          <span style="color: var(--accent-green); font-size: 0.85rem;">정답을 맞히면 오답노트에서 자동 졸업합니다! 🎓</span>
+          <span style="color:var(--accent-green); font-size:0.8rem;">맞히면 자동 졸업 🎓</span>
         </div>
-        <div class="quiz-question" id="retry-question-text" style="border-left-color: var(--accent-purple);"></div>
+        <div class="meta-badges" id="retry-meta"></div>
+        <div class="quiz-question" id="retry-question-text" style="border-left-color:var(--accent-purple);"></div>
         <div class="options-list" id="retry-options-container"></div>
         <div class="explanation-box" id="retry-explanation-box"></div>
-        <div style="margin-top: 20px; text-align: right;">
-          <button class="btn btn-purple" id="retry-next-btn" onclick="nextRetryQuestion()" style="display: none;">다음 오답 ➔</button>
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn btn-purple" id="retry-next-btn" onclick="nextRetryQuestion()" style="display:none;">다음 오답 ➔</button>
         </div>
       </div>
 
-      <!-- 오답노트 목록 영역 -->
       <div class="card" id="wrong-list-card">
         <div class="card-title">
-          <span>🚨 자동 저장된 오답노트 (오답·정답 개념 비교)</span>
-          <div style="display: flex; gap: 8px;">
-            <button class="btn btn-purple" id="btn-start-retry" onclick="startRetryMode()" style="font-size: 0.82rem; padding: 6px 12px;">🔄 틀린 문제 다시 풀기</button>
-            <button class="btn btn-red" onclick="clearWrongNotes()" style="font-size: 0.82rem; padding: 6px 10px;">전체 비우기</button>
+          <span>🚨 자동 저장된 오답노트</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-purple" onclick="startRetryMode()" style="min-height:36px; font-size:0.8rem; padding:5px 10px;">🔄 다시 풀기</button>
+            <button class="btn btn-red" onclick="clearWrongNotes()" style="min-height:36px; font-size:0.8rem; padding:5px 10px;">비우기</button>
           </div>
         </div>
-        <p style="color: var(--text-sub); font-size: 0.85rem; margin-bottom: 16px;">
-          퀴즈에서 틀린 문제와 <strong>내가 고른 오답의 정의·정답 비교 내용</strong>이 자동 저장됩니다. <strong>[🔄 틀린 문제 다시 풀기]</strong>를 눌러 맞히면 졸업 처리됩니다!
+        <p style="color:var(--text-sub); font-size:0.82rem; margin-bottom:14px;">
+          틀린 문제와 <strong>내가 고른 오답 vs 정답 비교</strong>가 저장됩니다. <strong>[다시 풀기]</strong>에서 맞히면 자동 졸업 처리됩니다.
         </p>
         <div id="wrong-list"></div>
       </div>
     </div>
 
-    <!-- 4. AI 스터디 튜터 탭 -->
+    <!-- 3. AI 튜터 탭 -->
     <div id="tab-ai" class="tab-content">
       <div class="card">
         <div class="card-title">
           <span>🤖 CERT.DEV AI 스터디 튜터</span>
-          <span style="font-size: 0.8rem; color: var(--accent-green);">● 전 종목 답변 대기중</span>
+          <span style="font-size:0.76rem; color:var(--accent-green);">● 근거·참고과목 표시</span>
         </div>
         <div class="chat-container">
           <div class="chat-messages" id="chat-messages">
-            <div class="msg msg-ai">안녕하세요! 당신의 자격증 합격을 돕는 <strong>CERT.DEV v3.0 AI 튜터</strong>입니다. 🤖✨<br><br>이제 <strong>산업설비기사, 전기기사, 컴활/정보처리, 한국사</strong>까지 분야별로 골라서 문제를 풀 수 있어요! 전공 개념이나 공식, 공부법이 궁금하다면 무엇이든 물어보세요!</div>
+            <div class="msg msg-ai">안녕하세요! <strong>CERT.DEV v4.0 AI 튜터</strong>입니다. 🤖<br>궁금한 개념이나 공식을 물어보시면 <strong>관련 과목</strong>과 함께 핵심 개념을 비교해 설명해 드려요.<div class="ai-disclaimer">※ AI 요약 답변은 학습 보조용이며, 중요한 법령·규정·수치는 공식 교재 및 최신 출제기준과 반드시 대조해 주세요.</div></div>
           </div>
           <div class="quick-prompts">
-            <button class="chip-btn" onclick="sendQuickPrompt('열역학 제1법칙과 제2법칙 쉽게 설명해줘')">🔧 열역학 법칙 정리</button>
-            <button class="chip-btn" onclick="sendQuickPrompt('옴의 법칙과 키르히호프 법칙 알려줘')">⚡ 전기 핵심 공식</button>
-            <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM의 차이가 뭐야?')">💻 RAM vs ROM</button>
-            <button class="chip-btn" onclick="sendQuickPrompt('자격증 단기 합격 공부법 알려줘')">🔥 단기 합격 공부법</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('카르노 사이클과 열역학 법칙 정리해줘')">🔧 열역학 핵심</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('옴의 법칙과 KEC 전선 색상 알려줘')">⚡ 전기기능사 기초</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('코로나 현상과 페란티 현상 비교해줘')">🔌 전기기사 심화</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM, 기본키 개념 비교해줘')">💻 컴활·정처기</button>
           </div>
           <div class="chat-input-box">
-            <input type="text" id="chat-input" placeholder="궁금한 개념을 입력하세요... (예: 카르노 사이클, 옴의 법칙, 레이놀즈 수)" onkeypress="if(event.key==='Enter') sendChat()">
-            <button class="btn btn-primary" onclick="sendChat()" style="white-space: nowrap;">전송</button>
+            <input type="text" id="chat-input" placeholder="질문을 입력하세요..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()" style="white-space:nowrap;">전송</button>
           </div>
         </div>
       </div>
@@ -739,416 +630,84 @@
 
   <script>
     const categoryNames = {
-      facility: "🔧 산업설비기사 / 공조냉동",
-      electric: "⚡ 전기기능사 / 전기기사",
-      it: "💻 컴활 / 정보처리",
-      history: "🏛️ 한국사능력검정시험"
+      facility: "🔧 산업설비기사",
+      elec_tech: "⚡ 전기기능사",
+      elec_eng: "🔌 전기기사",
+      it: "💻 컴활·정보처리",
+      history: "🏛️ 한국사능력검정"
     };
 
-    // 자격증별 전문 기출 문제 은행 (모든 보기에 상세 정의 optionDefs 포함!)
+    // 기출형 연습문제 은행 (과목 subject, 난이도 level, 출처 source 명시)
     const defaultQuestionBanks = {
-      // 1. 산업설비기사 / 공조냉동기계 분야
       facility: [
-        {
-          q: "이상기체의 카르노 사이클(Carnot Cycle)을 구성하는 4가지 열역학적 과정으로 옳은 것은?",
-          options: ["2개의 등온과정과 2개의 단열과정", "2개의 등압과정과 2개의 단열과정", "2개의 등적과정과 2개의 등온과정", "2개의 등압과정과 2개의 등적과정"],
-          optionDefs: [
-            "등온팽창 → 단열팽창 → 등온압축 → 단열압축으로 이루어진 가역 사이클로, 열기관의 최대 이론 효율을 나타냅니다.",
-            "등압과 단열 과정으로 이루어진 사이클은 가스터빈의 기본인 브레이턴(Brayton) 사이클에 해당합니다.",
-            "등적과 등온 과정으로 이루어진 사이클은 스털링(Stirling) 사이클에 해당합니다.",
-            "등압과 등적 과정으로 이루어진 사이클은 카르노 사이클이 아닙니다."
-          ],
-          answer: 0,
-          exp: "카르노 사이클은 '등온 2개 + 단열 2개'로 구성된 이상적인 가역 열기관 사이클입니다."
-        },
-        {
-          q: "유체역학에서 관 내 유체의 흐름이 층류(Laminar Flow)인지 난류(Turbulent Flow)인지 판별하는 무차원수는?",
-          options: ["레이놀즈 수 (Reynolds Number)", "프란틀 수 (Prandtl Number)", "누셀트 수 (Nusselt Number)", "마하 수 (Mach Number)"],
-          optionDefs: [
-            "관성력과 점성력의 비를 나타내는 무차원수로, 원관 내에서 약 2,100 이하이면 층류, 4,000 이상이면 난류로 판별합니다.",
-            "동점성계수와 열확산율의 비를 나타내는 무차원수로, 대류 열전달 해석에 사용됩니다.",
-            "유체 내의 전도 열전달에 대한 대류 열전달의 비를 나타내는 무차원수입니다.",
-            "유체의 속도와 그 매질에서의 음속(소리 속도)의 비를 나타내는 압축성 유동 지표입니다."
-          ],
-          answer: 0,
-          exp: "흐름의 상태(층류·천이구역·난류)를 결정하는 핵심 무차원수는 레이놀즈 수(Re = ρVD/μ)입니다."
-        },
-        {
-          q: "증기압축식 냉동사이클의 4대 핵심 구성 장치가 올바른 작동 순서대로 나열된 것은?",
-          options: ["압축기 → 응축기 → 팽창밸브 → 증발기", "압축기 → 증발기 → 팽창밸브 → 응축기", "응축기 → 압축기 → 증발기 → 팽창밸브", "증발기 → 응축기 → 압축기 → 팽창밸브"],
-          optionDefs: [
-            "저온·저압 냉매를 고온·고압으로 압축(압축기) → 방열하여 액화(응축기) → 감압·팽창(팽창밸브) → 주위 열 흡수·기화(증발기)하는 올바른 순서입니다.",
-            "압축기 다음에는 고온·고압 가스를 액화시키는 응축기가 먼저 와야 합니다.",
-            "증발기에서 나온 저압 가스를 압축기가 먼저 흡입·압축해야 사이클이 순환합니다.",
-            "압축과 응축 과정 없이 바로 증발할 수 없으므로 순서가 잘못되었습니다."
-          ],
-          answer: 0,
-          exp: "증기압축식 냉동사이클은 '압축 → 응축 → 팽창 → 증발'의 4단계를 반복합니다."
-        },
-        {
-          q: "보일러 및 배관 설비에서 수격작용(Water Hammering)을 방지하기 위한 대책으로 가장 거리가 먼 것은?",
-          options: ["밸브를 급격히 개폐한다", "관 내 유속을 낮게 유지한다", "에어챔버(Air Chamber)를 설치한다", "관경을 크게 하여 유속을 줄인다"],
-          optionDefs: [
-            "밸브를 갑자기 닫거나 열면 유체의 운동에너지가 급격한 압력파로 변해 수격작용을 오히려 유발하는 주요 원인이 됩니다.",
-            "유속이 느릴수록 급격한 압력 상승이 줄어들어 수격작용 방지에 효과적입니다.",
-            "압력 충격을 흡수하는 공기실(에어챔버)이나 서지탱크를 설치하면 수격작용을 완화할 수 있습니다.",
-            "배관 지름을 크게 하면 유속이 감소하므로 수격작용 예방에 도움이 됩니다."
-          ],
-          answer: 0,
-          exp: "수격작용 방지를 위해서는 밸브를 서서히 개폐해야 하며, 급격한 개폐는 배관 파손의 주원인입니다."
-        },
-        {
-          q: "공기조화 설비에서 습공기선도(Psychrometric Chart)를 통해 직접 읽을 수 있는 상태값이 아닌 것은?",
-          options: ["건구온도 및 습구온도", "상대습도 및 절대습도", "엔탈피 및 비체적", "배관 내 유체의 동점성계수"],
-          optionDefs: [
-            "습공기선도의 가로축(건구온도)과 사선 눈금(습구온도)을 통해 직접 읽을 수 있습니다.",
-            "곡선(상대습도)과 세로축(절대습도)을 통해 공기의 습기 상태를 바로 확인할 수 있습니다.",
-            "사선 눈금으로 공기 1kg당 보유 열량(엔탈피)과 단위 질량당 부피(비체적)를 읽을 수 있습니다.",
-            "동점성계수는 유체역학적 물성치로, 공조용 습공기선도에는 표시되지 않습니다."
-          ],
-          answer: 3,
-          exp: "습공기선도는 건구온도, 습구온도, 노점온도, 상대습도, 절대습도, 엔탈피, 비체적 등 7가지 공기 상태를 나타냅니다."
-        },
-        {
-          q: "원심펌프에서 흡입 양정이 너무 크거나 유체 온도가 높아 펌프 내부 압력이 증기압 이하로 떨어져 기포가 발생·파괴되는 현상은?",
-          options: ["캐비테이션 (Cavitation)", "서징 (Surging)", "수격작용 (Water Hammer)", "베이퍼 록 (Vapor Lock)"],
-          optionDefs: [
-            "유체 압력이 포화증기압 이하로 낮아져 기포가 생겼다가 고압부에서 급격히 터지면서 소음·진동·임펠러 침식을 일으키는 공동현상입니다.",
-            "펌프의 양정곡선이 산형(우상향 구간)일 때 유량과 압력이 주기적으로 맥동하며 진동하는 현상입니다.",
-            "배관 내 유속이 급변할 때 충격 압력파가 발생하여 배관을 때리는 현상입니다.",
-            "연료 배관 등이 과열되어 기포가 차면서 유체 이송이 막히는 현상입니다."
-          ],
-          answer: 0,
-          exp: "캐비테이션(공동현상)을 방지하려면 흡입 양정을 낮추고, 유효흡입수두(NPSHav)를 필요흡입수두(NPSHre)보다 크게 유지해야 합니다."
-        },
-        {
-          q: "열전달의 3가지 기본 형태 중 고체 벽면 내부를 통해 분자 진동으로 열이 이동하는 방식은?",
-          options: ["전도 (Conduction)", "대류 (Convection)", "복사 (Radiation)", "증발 (Evaporation)"],
-          optionDefs: [
-            "물체 내부에서 고온부에서 저온부로 물질의 이동 없이 열에너지가 직접 전달되는 현상(푸리에 법칙)입니다.",
-            "유체(액체·기체)의 순환 및 유동에 의해 열이 이동하는 현상(뉴턴의 냉각법칙)입니다.",
-            "매질(물질)이 없어도 전자기파 형태로 공간(진공 포함)을 통해 열이 직접 전달되는 현상(슈테판-볼츠만 법칙)입니다.",
-            "액체가 기체로 상변화하면서 잠열을 흡수하는 현상입니다."
-          ],
-          answer: 0,
-          exp: "고체 내부의 열 이동은 전도, 유체 흐름에 의한 이동은 대류, 진공에서도 전달되는 방식은 복사입니다."
-        },
-        {
-          q: "강관(배관)의 호칭 지름을 표시할 때, 배관의 두께(Schedule Number)가 클수록 의미하는 바는?",
-          options: ["관의 살두께가 두꺼워져 고압용으로 사용된다", "관의 바깥지름이 작아진다", "관의 재질이 스테인리스로 바뀐다", "관의 길이가 짧아진다"],
-          optionDefs: [
-            "스케줄 번호(Sch 40, Sch 80 등)가 클수록 관 벽의 두께가 두꺼워져 더 높은 내압을 견딜 수 있습니다.",
-            "동일 호칭 지름에서 스케줄 번호가 커져도 바깥지름(외경)은 일정하고 안지름(내경)이 작아집니다.",
-            "스케줄 번호는 재질이 아닌 관의 두께 등급을 나타내는 규격입니다.",
-            "스케줄 번호는 관의 길이와는 무관합니다."
-          ],
-          answer: 0,
-          exp: "스케줄 번호는 'Sch = 10 × (사용압력 P / 허용응력 S)'로 정의되며, 숫자가 클수록 두껍고 튼튼한 고압 배관입니다."
-        },
-        {
-          q: "난방 부하 계산 시 건물 외벽, 창문, 지붕 등을 통해 실내의 열이 실외로 빠져나가는 열손실은 무엇인가요?",
-          options: ["관류 열손실", "틈새바람(침기) 열손실", "극간풍 열손실", "잠열 부하"],
-          optionDefs: [
-            "실내외 온도 차이에 의해 벽체·창문·바닥 등 구조체를 통과(전도+대류)하여 손실되는 열량(Q = K·A·ΔT)입니다.",
-            "창문이나 출입문의 틈새를 통해 차가운 외기가 실내로 들어오면서 발생하는 열손실입니다.",
-            "틈새바람 열손실과 같은 의미로, 문틈으로 스며드는 외기에 의한 부하입니다.",
-            "수증기의 응축이나 증발 등 상변화에 수반되는 열부하입니다."
-          ],
-          answer: 0,
-          exp: "벽체나 유리창을 뚫고 전달되는 열은 '관류 열손실', 문틈으로 들어오는 찬 공기는 '침기(틈새바람) 열손실'입니다."
-        },
-        {
-          q: "아크 용접 결함 중 용접 비드 끝부분의 모재가 홈처럼 파여서 단면적이 감소하고 응력 집중을 일으키는 현상은?",
-          options: ["언더컷 (Undercut)", "오버랩 (Overlap)", "블로홀 (Blowhole)", "슬래그 혼입"],
-          optionDefs: [
-            "용접 전류가 너무 높거나 운봉 속도가 빠를 때 용착 금속이 채워지지 않고 모재 가장자리가 홈처럼 파이는 결함입니다.",
-            "용착 금속이 모재와 융합되지 않고 모재 표면에 겹쳐져 흘러내린 결함입니다.",
-            "용접 금속 내부에 가스가 빠져나가지 못하고 둥근 기공(구멍) 형태로 남는 결함입니다.",
-            "피복제의 찌꺼기(슬래그)가 용착 금속 내부에 갇혀 강도를 저하시키는 결함입니다."
-          ],
-          answer: 0,
-          exp: "모재가 파이면 언더컷(Undercut), 용착 금속이 모재 위로 넘쳐 겹치면 오버랩(Overlap)입니다."
-        },
-        {
-          q: "보일러의 안전장치 중 보일러 내부 압력이 최고사용압력을 초과할 때 자동으로 증기를 방출해 폭발을 막는 장치는?",
-          options: ["안전밸브 (Safety Valve)", "감압밸브 (Reducing Valve)", "체크밸브 (Check Valve)", "스트레이너 (Strainer)"],
-          optionDefs: [
-            "보일러 압력이 설정 한계를 넘으면 스프링이 열려 증기를 외부로 방출함으로써 폭발 사고를 막는 필수 안전장치입니다.",
-            "고압의 증기나 유체를 사용처에 알맞은 일정한 저압으로 낮추어 공급하는 밸브입니다.",
-            "유체가 한쪽 방향으로만 흐르게 하고 역류를 방지하는 밸브(역지밸브)입니다.",
-            "배관 내의 이물질이나 녹 찌꺼기를 걸러내어 밸브와 펌프를 보호하는 여과 장치입니다."
-          ],
-          answer: 0,
-          exp: "보일러 과압 폭발 방지용 핵심 장치는 안전밸브이며, 역류 방지는 체크밸브입니다."
-        },
-        {
-          q: "베르누이 정리(Bernoulli's Theorem)에서 비압축성·비점성 정상유동 유체가 가지는 3가지 에너지 수두의 합이 일정할 때, 이에 해당하지 않는 것은?",
-          options: ["압력 수두", "속도 수두", "위치 수두", "마찰 손실 수두"],
-          optionDefs: [
-            "유체의 압력 에너지를 높이(P/γ)로 환산한 수두로, 베르누이 방정식의 구성 요소입니다.",
-            "유체의 운동 에너지를 높이(V²/2g)로 환산한 수두로, 베르누이 방정식의 구성 요소입니다.",
-            "기준면으로부터 유체의 위치 에너지를 높이(Z)로 나타낸 수두로, 베르누이 방정식의 구성 요소입니다.",
-            "점성이 없는 이상유체를 가정하는 기본 베르누이 정리에서는 마찰 손실 수두를 포함하지 않습니다."
-          ],
-          answer: 3,
-          exp: "이상유체의 베르누이 정리: '압력수두(P/γ) + 속도수두(V²/2g) + 위치수두(Z) = 일정'입니다."
-        }
+        { subject: "열역학", level: "표준", source: "기출형 연습문제", q: "이상기체의 카르노 사이클을 구성하는 4가지 과정으로 옳은 것은?", options: ["2개의 등온과정과 2개의 단열과정", "2개의 등압과정과 2개의 단열과정", "2개의 등적과정과 2개의 등온과정", "2개의 등압과정과 2개의 등적과정"], optionDefs: ["등온팽창-단열팽창-등온압축-단열압축으로 최대 이론 효율을 나타내는 가역 사이클입니다.", "등압과 단열 과정으로 구성된 것은 브레이턴 사이클입니다.", "등적과 등온 과정은 스털링 사이클에 해당합니다.", "등압과 등적 과정만으로 구성된 사이클은 카르노 사이클이 아닙니다."], answer: 0, exp: "카르노 사이클은 등온 2개 + 단열 2개 과정으로 이루어집니다." },
+        { subject: "유체역학", level: "표준", source: "기출형 연습문제", q: "관 내 유동이 층류인지 난류인지 판별하는 무차원수는?", options: ["레이놀즈 수 (Re)", "프란틀 수 (Pr)", "누셀트 수 (Nu)", "마하 수 (Ma)"], optionDefs: ["관성력과 점성력의 비로, 원관 내 약 2,100 이하 층류, 4,000 이상 난류로 구분합니다.", "동점성계수와 열확산율의 비입니다.", "전도 열전달에 대한 대류 열전달의 비입니다.", "유체 속도와 음속의 비입니다."], answer: 0, exp: "층류·난류 판별 핵심 무차원수는 레이놀즈 수(Re = ρVD/μ)입니다." },
+        { subject: "냉동공학", level: "기초", source: "기출형 연습문제", q: "증기압축식 냉동사이클의 올바른 작동 순서는?", options: ["압축기 → 응축기 → 팽창밸브 → 증발기", "압축기 → 증발기 → 팽창밸브 → 응축기", "응축기 → 압축기 → 증발기 → 팽창밸브", "증발기 → 응축기 → 압축기 → 팽창밸브"], optionDefs: ["압축(고온·고압) → 응축(방열·액화) → 팽창(감압) → 증발(흡열·기화) 순서입니다.", "압축기 다음은 응축기가 먼저 와야 합니다.", "증발기 출구 가스를 압축기가 먼저 흡입·압축해야 합니다.", "압축과 응축 없이 바로 증발할 수 없습니다."], answer: 0, exp: "증기압축식 4대 장치는 압축-응축-팽창-증발 순으로 순환합니다." },
+        { subject: "배관설비", level: "표준", source: "기출형 연습문제", q: "배관 내 수격작용(Water Hammering) 방지 대책으로 옳지 않은 것은?", options: ["밸브를 급격히 개폐한다", "관 내 유속을 낮게 유지한다", "에어챔버를 설치한다", "관경을 크게 하여 유속을 줄인다"], optionDefs: ["밸브를 급격히 개폐하면 압력파가 발생해 수격작용의 직접 원인이 됩니다.", "유속을 낮추면 급격한 압력 상승을 줄일 수 있습니다.", "에어챔버(공기실)는 충격 압력을 흡수합니다.", "관경 확대는 유속 감소로 이어져 예방에 도움이 됩니다."], answer: 0, exp: "수격작용을 막으려면 밸브를 서서히 개폐해야 합니다." },
+        { subject: "공기조화", level: "심화", source: "기출형 연습문제", q: "습공기선도에서 직접 읽을 수 없는 값은?", options: ["배관 내 유체의 동점성계수", "건구온도 및 습구온도", "상대습도 및 절대습도", "엔탈피 및 비체적"], optionDefs: ["동점성계수는 습공기선도에 표시되지 않는 유체 물성치입니다.", "가로축(건구)과 사선(습구)에서 직접 읽을 수 있습니다.", "곡선(상대습도)과 세로축(절대습도)에서 확인 가능합니다.", "엔탈피와 비체적 모두 선도에서 직접 판독 가능합니다."], answer: 0, exp: "습공기선도는 공기 상태 7가지(온도·습도·엔탈피·비체적 등)를 나타냅니다." },
+        { subject: "유체기계", level: "심화", source: "기출형 연습문제", q: "원심펌프 회전수(N)를 2배로 높일 때 축동력(L)은 몇 배가 되는가?", options: ["8배", "2배", "4배", "16배"], optionDefs: ["상사법칙에 따라 축동력은 회전수의 세제곱(N³)에 비례하므로 2³ = 8배입니다.", "유량(Q)이 회전수 1제곱에 비례해 2배가 됩니다.", "양정(H)이 회전수 제곱에 비례해 4배가 됩니다.", "16배는 회전수 2배 시 축동력 계산과 다릅니다."], answer: 0, exp: "펌프 상사법칙: Q ∝ N¹, H ∝ N², L ∝ N³." },
+        { subject: "배관설비", level: "기초", source: "기출형 연습문제", q: "강관의 스케줄 번호(Sch)가 클수록 의미하는 것은?", options: ["관의 두께가 두꺼워져 고압용으로 적합하다", "관의 바깥지름이 작아진다", "관의 재질이 주철로 바뀐다", "관의 길이가 짧아진다"], optionDefs: ["스케줄 번호가 클수록 관 벽의 살두께가 두꺼워 높은 내압을 견딥니다.", "동일 호칭지름에서 외경은 일정하고 내경이 줄어듭니다.", "스케줄 번호는 재질이 아닌 두께 등급입니다.", "관 길이와는 무관합니다."], answer: 0, exp: "Sch 번호가 클수록 두꺼운 고압 배관입니다." },
+        { subject: "용접·검사", level: "표준", source: "기출형 연습문제", q: "아크 용접 결함 중 비드 가장자리의 모재가 홈처럼 파이는 현상은?", options: ["언더컷 (Undercut)", "오버랩 (Overlap)", "블로홀 (Blowhole)", "슬래그 혼입"], optionDefs: ["전류 과다·운봉 속도 과속 등으로 모재가 파여 단면적이 줄어드는 결함입니다.", "용착 금속이 모재와 융합되지 않고 표면에 겹친 결함입니다.", "내부 가스가 빠져나가지 못해 생긴 기공입니다.", "피복제 찌꺼기(슬래그)가 내부에 갇힌 결함입니다."], answer: 0, exp: "모재가 파이면 언더컷, 용착 금속이 넘치면 오버랩입니다." },
+        { subject: "보일러설비", level: "표준", source: "기출형 연습문제", q: "배기가스 여열을 회수해 보일러 ‘급수’를 예열하는 장치는?", options: ["절탄기 (Economizer)", "공기예열기 (Air Preheater)", "과열기 (Superheater)", "재열기 (Reheater)"], optionDefs: ["배기가스 폐열로 급수를 데워 연료를 절약하는 장치입니다.", "배기가스 열로 연소용 공기를 예열합니다.", "포화증기를 과열증기로 만듭니다.", "터빈을 거친 증기를 다시 가열합니다."], answer: 0, exp: "물을 데우면 절탄기, 공기를 데우면 공기예열기입니다." },
+        { subject: "비파괴검사", level: "심화", source: "기출형 연습문제", q: "침투액과 현상액을 이용해 표면으로 열린 미세 균열을 찾는 비파괴검사는?", options: ["침투탐상검사 (PT)", "방사선투과검사 (RT)", "초음파탐상검사 (UT)", "자분탐상검사 (MT)"], optionDefs: ["모세관 현상을 이용해 재질에 관계없이 표면 개구 결함을 검출합니다.", "방사선으로 내부 기공 등을 확인합니다.", "초음파 반사파로 내부 결함을 찾습니다.", "강자성체 표면을 자화해 결함을 찾습니다."], answer: 0, exp: "비철금속 등 표면 균열 검사에는 침투탐상검사(PT)가 쓰입니다." }
       ],
-
-      // 2. 전기기능사 / 전기기사 분야
-      electric: [
-        {
-          q: "옴의 법칙(Ohm's Law)에 따라 저항이 20Ω인 도체에 100V의 전압을 가했을 때 흐르는 전류는?",
-          options: ["5A", "0.2A", "2000A", "80A"],
-          optionDefs: [
-            "I = V / R = 100V / 20Ω = 5A로 올바른 계산 결과입니다.",
-            "R / V (20 / 100)로 거꾸로 계산한 오답입니다.",
-            "V × R (100 × 20)로 곱해서 계산한 오답입니다.",
-            "V - R (100 - 20)로 뺀 오답입니다."
-          ],
-          answer: 0,
-          exp: "옴의 법칙은 I = V / R 이므로, 100V를 20Ω으로 나누면 5A가 흐릅니다."
-        },
-        {
-          q: "회로망의 임의의 접속점(마디)에 들어오는 전류의 합과 나가는 전류의 합이 같다는 법칙은?",
-          options: ["키르히호프의 전류법칙 (KCL)", "키르히호프의 전압법칙 (KVL)", "렌츠의 법칙", "패러데이의 전자유도 법칙"],
-          optionDefs: [
-            "회로의 한 분기점에 유입되는 전류의 총합과 유출되는 전류의 총합은 같다는 전하량 보존 법칙(제1법칙)입니다.",
-            "임의의 폐회로를 따라 일주할 때 기전력의 총합과 전압강하의 총합이 같다는 법칙(제2법칙)입니다.",
-            "전자유도에 의해 발생하는 유도기전력은 자속의 변화를 방해하는 방향으로 생긴다는 법칙입니다.",
-            "코일을 통과하는 자속이 시간에 따라 변할 때 유도기전력이 발생한다는 법칙입니다."
-          ],
-          answer: 0,
-          exp: "접속점의 전류 합은 KCL(제1법칙), 폐회로의 전압 합은 KVL(제2법칙)입니다."
-        },
-        {
-          q: "교류 회로에서 역률(Power Factor)을 개선하기 위해 부하와 병렬로 연결하는 설비는 무엇인가요?",
-          options: ["전력용 콘덴서", "직렬 리액터", "변류기 (CT)", "계기용 변압기 (PT)"],
-          optionDefs: [
-            "유도성 부하(전동기 등)로 인해 뒤진 무효전력을 보상하여 역률을 1에 가깝게 개선하는 장치입니다.",
-            "전력용 콘덴서 투입 시 발생하는 고조파 왜곡 및 돌입전류를 억제하기 위해 콘덴서와 직렬로 연결하는 장치입니다.",
-            "대전류를 계측기나 보호계전기가 측정할 수 있는 소전류(보통 5A)로 변성하는 장치입니다.",
-            "고전압을 계측기가 측정할 수 있는 저전압(보통 110V)으로 변성하는 장치입니다."
-          ],
-          answer: 0,
-          exp: "역률 개선에는 진상 전류를 공급하는 '전력용 콘덴서'를 부하와 병렬로 설치합니다."
-        },
-        {
-          q: "누전차단기(ELB)의 주된 설치 목적으로 가장 옳은 것은?",
-          options: ["전로의 지락(누전) 발생 시 감전 및 화재 예방", "송전선로의 역률 개선", "교류를 직류로 변환", "변압기의 절연유 냉각"],
-          optionDefs: [
-            "전선 피복 손상 등으로 전류가 대지로 새어 나갈 때(지락) 영상변류기(ZCT)가 이를 감지해 0.03초 이내에 전원을 차단합니다.",
-            "역률 개선은 전력용 콘덴서의 역할입니다.",
-            "교류를 직류로 바꾸는 장치는 정류기(컨버터)입니다.",
-            "변압기 냉각은 방열기나 냉각팬의 역할입니다."
-          ],
-          answer: 0,
-          exp: "누전차단기는 누설전류를 검출하여 감전 사고와 누전 화재를 방지하는 핵심 보호장치입니다."
-        },
-        {
-          q: "단상 변압기 2대를 이용하여 3상 전력을 공급할 수 있는 결선 방식으로, 1대가 고장 났을 때 응급 운전용으로 활용되는 결선은?",
-          options: ["V-V 결선", "Y-Y 결선", "Δ-Δ 결선", "Y-Δ 결선"],
-          optionDefs: [
-            "Δ-Δ 결선에서 변압기 1대가 고장 났을 때 나머지 2대만으로 3상 전력을 공급하는 결선(출력비는 57.7%)입니다.",
-            "3대의 변압기를 성형으로 연결하는 결선 방식입니다.",
-            "3대의 변압기를 삼각형으로 연결하는 결선 방식으로, 1대 제거 시 V-V 결선이 됩니다.",
-            "1차측은 Y결선, 2차측은 Δ결선으로 연결하는 강압용 결선 방식입니다."
-          ],
-          answer: 0,
-          exp: "Δ결선 중 1대 고장 시 나머지 2대로 운전하는 방식을 V결선이라고 합니다."
-        },
-        {
-          q: "전기설비기술기준에서 저압(AC)의 전압 범위로 올바른 것은?",
-          options: ["1,000V 이하", "7,000V 이하", "600V 이하", "22,900V 이하"],
-          optionDefs: [
-            "한국전기설비규정(KEC) 개정 기준에 따라 교류(AC) 1,000V 이하, 직류(DC) 1,500V 이하가 저압입니다.",
-            "고압의 상한선(AC 1,000V 초과 ~ 7,000V 이하)에 해당하는 수치입니다.",
-            "과거 전기설비기술기준의 구(舊) 저압 기준이며, 현재 KEC에서는 1,000V 이하로 변경되었습니다.",
-            "국내 배전선로에 주로 쓰이는 특고압(7,000V 초과) 전압입니다."
-          ],
-          answer: 0,
-          exp: "KEC 기준: 저압(AC 1,000V 이하 / DC 1,500V 이하), 고압(7,000V 이하), 특고압(7,000V 초과)입니다."
-        }
+      elec_tech: [
+        { subject: "전기이론", level: "기초", source: "기출형 연습문제", q: "저항 20Ω인 도체에 100V를 가할 때 흐르는 전류는?", options: ["5A", "0.2A", "2000A", "80A"], optionDefs: ["옴의 법칙 I = V/R = 100/20 = 5A입니다.", "R/V로 거꾸로 나눈 오답입니다.", "V×R로 곱한 오답입니다.", "V-R로 뺀 오답입니다."], answer: 0, exp: "옴의 법칙 I = V / R 을 그대로 적용합니다." },
+        { subject: "전기이론", level: "기초", source: "기출형 연습문제", q: "6Ω과 3Ω 저항을 병렬로 연결한 합성저항은?", options: ["2Ω", "9Ω", "4.5Ω", "18Ω"], optionDefs: ["(6×3)/(6+3) = 18/9 = 2Ω입니다.", "직렬 연결의 합입니다.", "단순 평균값입니다.", "분자만 계산한 오답입니다."], answer: 0, exp: "병렬 합성저항은 곱 나누기 합 공식입니다." },
+        { subject: "전기설비", level: "기초", source: "기출형 연습문제", q: "누전차단기(ELB)를 설치하는 가장 주된 목적은?", options: ["누전 발생 시 감전 및 화재 예방", "송전선로 역률 개선", "교류를 직류로 변환", "변압기 절연유 냉각"], optionDefs: ["지락 전류를 검출해 신속히 전원을 차단하여 감전·화재를 막습니다.", "역률 개선은 전력용 콘덴서 역할입니다.", "정류기 역할입니다.", "방열기 역할입니다."], answer: 0, exp: "누전차단기는 누설전류로부터 인체와 설비를 보호합니다." },
+        { subject: "전기기기", level: "표준", source: "기출형 연습문제", q: "3상 유도전동기의 회전 방향을 반대로 바꾸는 방법은?", options: ["전원 3선 중 임의의 2선을 맞바꾼다", "3선을 모두 같은 방향으로 이동한다", "전압을 절반으로 줄인다", "주파수를 높인다"], optionDefs: ["2선을 교체하면 회전자계 방향이 반전되어 역회전합니다.", "순환 이동 시 상순이 유지됩니다.", "전압 조정은 토크만 변합니다.", "주파수는 속도만 변합니다."], answer: 0, exp: "3상 전동기 역회전은 3선 중 2선 교체입니다." },
+        { subject: "전기설비", level: "표준", source: "기출형 연습문제", q: "KEC 기준 중성선(N) 절연전선의 표준 색상은?", options: ["청색", "갈색", "흑색", "회색"], optionDefs: ["중성선(N)은 청색, 보호도체(PE)는 녹황색입니다.", "L1 상 표준 색상입니다.", "L2 상 표준 색상입니다.", "L3 상 표준 색상입니다."], answer: 0, exp: "KEC 전선 색상: L1(갈), L2(흑), L3(회), N(청), PE(녹황)." },
+        { subject: "전기설비", level: "기초", source: "기출형 연습문제", q: "금속관 공사 시 전선의 접속은 반드시 어디에서 해야 하는가?", options: ["아웃렛 박스 또는 풀 박스 내부", "금속관 내부 중간", "엘보 굴곡부 내부", "부싱 끝단 외부"], optionDefs: ["점검과 절연 보호가 가능한 박스 내에서만 접속합니다.", "관 내부 접속은 금지됩니다.", "굴곡부 내부 접속은 화재 위험으로 금지됩니다.", "노출 부위 접속은 감전 위험이 있습니다."], answer: 0, exp: "전선관 내부에는 접속점을 두지 않는 것이 원칙입니다." },
+        { subject: "전기설비", level: "표준", source: "기출형 연습문제", q: "KEC 기준 저압(교류 AC)의 전압 범위는?", options: ["1,000V 이하", "7,000V 이하", "600V 이하", "22,900V 이하"], optionDefs: ["KEC 기준 교류 1,000V 이하, 직류 1,500V 이하가 저압입니다.", "고압 상한선입니다.", "과거 구 기준입니다.", "국내 배전 특고압입니다."], answer: 0, exp: "저압은 AC 1,000V 이하 / DC 1,500V 이하입니다." },
+        { subject: "전기기기", level: "표준", source: "기출형 연습문제", q: "변압기 내부 절연유의 주된 역할은?", options: ["절연 및 냉각", "역률 개선", "주파수 변환", "와전류 손실 증가"], optionDefs: ["권선 절연을 강화하고 발생 열을 외부로 방출합니다.", "콘덴서의 역할입니다.", "변압기는 주파수를 바꾸지 않습니다.", "손실은 줄여야 합니다."], answer: 0, exp: "절연유는 절연 내력 향상과 냉각을 담당합니다." }
       ],
-
-      // 3. 컴활 / 정보처리 분야
+      elec_eng: [
+        { subject: "전력공학", level: "심화", source: "기출형 연습문제", q: "초고압 송전선로에서 전선 주위 공기의 절연이 파괴되어 발생하는 방전 현상은?", options: ["코로나 현상", "페란티 현상", "표피 효과", "근접 효과"], optionDefs: ["전선 표면 전위경도가 공기 절연내력을 넘을 때 생기는 국부 방전으로, 전력손실·통신장해를 일으킵니다.", "무부하·경부하 장거리 선로에서 수전단 전압이 더 높아지는 현상입니다.", "교류 전류가 도체 표면에 집중되는 현상입니다.", "인접 도체 간 자기장 상호작용 현상입니다."], answer: 0, exp: "코로나 방지는 복도체(다도체) 사용으로 전선 외경을 키우는 것이 효과적입니다." },
+        { subject: "전력공학", level: "표준", source: "기출형 연습문제", q: "수전설비에서 단로기(DS)를 개방할 때 올바른 조작 순서는?", options: ["차단기(CB) 개방 후 단로기(DS) 개방", "단로기(DS) 개방 후 차단기(CB) 개방", "부하 전류 흐를 때 단로기 먼저 개방", "단로기로 사고 전류 직접 차단"], optionDefs: ["단로기는 아크 소호 능력이 없으므로 차단기로 전류를 먼저 끊은 뒤 무부하 상태에서 엽니다.", "아크 폭발 위험이 매우 큽니다.", "감전·폭발 사고로 직결됩니다.", "사고 전류 차단은 차단기 역할입니다."], answer: 0, exp: "투입은 DS→CB, 개방은 CB→DS 순서입니다." },
+        { subject: "전력공학", level: "심화", source: "기출형 연습문제", q: "피뢰기(LA)의 구비 조건으로 옳지 않은 것은?", options: ["제한전압이 높을 것", "충격방전 개시전압이 낮을 것", "속류 차단 능력이 충분할 것", "상용주파 방전개시전압이 높을 것"], optionDefs: ["피보호 기기를 지키기 위해 제한전압은 ‘낮아야’ 합니다.", "이상전압 유입 시 신속히 방전되도록 낮아야 합니다.", "방전 후 계속 흐르는 속류를 즉시 끊어야 합니다.", "평상시 오동작을 막기 위해 높아야 합니다."], answer: 0, exp: "피뢰기는 제한전압이 낮고 속류 차단 능력이 커야 합니다." },
+        { subject: "회로이론", level: "표준", source: "기출형 연습문제", q: "회로의 접속점(마디)에 들어오는 전류와 나가는 전류의 합이 같다는 법칙은?", options: ["키르히호프의 전류법칙 (KCL)", "키르히호프의 전압법칙 (KVL)", "렌츠의 법칙", "패러데이 법칙"], optionDefs: ["분기점에 유입·유출되는 전류의 총합이 같다는 전하량 보존 법칙입니다.", "폐회로의 기전력과 전압강하의 합이 같다는 법칙입니다.", "자속 변화를 방해하는 방향으로 유도기전력이 생긴다는 법칙입니다.", "자속 변화 시 기전력이 유도되는 법칙입니다."], answer: 0, exp: "마디 전류는 KCL(제1법칙), 폐회로 전압은 KVL(제2법칙)입니다." },
+        { subject: "전기자기학", level: "표준", source: "기출형 연습문제", q: "자속밀도(B)의 단위로 올바른 것은?", options: ["Wb/m² (T)", "Wb", "A/m", "H"], optionDefs: ["단위 면적당 자속으로 Wb/m² 또는 테슬라(T)를 씁니다.", "자속(Φ)의 단위입니다.", "자계 세기(H)의 단위입니다.", "인덕턴스(L)의 단위입니다."], answer: 0, exp: "B = Φ/S 이므로 Wb/m² = T(테슬라)입니다." },
+        { subject: "전기기기", level: "심화", source: "기출형 연습문제", q: "직류 분권전동기 운전 중 계자 권선이 단선되면 나타나는 현상은?", options: ["회전 속도가 이상 상승(폭주)한다", "부드럽게 정지한다", "역회전한다", "토크가 무한대로 커진다"], optionDefs: ["자속(Φ)이 급감해 속도 N ∝ (V-IaRa)/Φ 식에 따라 폭주하게 됩니다.", "단선 시 정지가 아닌 과속 폭주가 일어납니다.", "회전 방향은 바뀌지 않습니다.", "자속 감소로 토크는 급감합니다."], answer: 0, exp: "계자 단선 시 폭주 위험이 있어 보호장치가 필수입니다." },
+        { subject: "전기기기", level: "표준", source: "기출형 연습문제", q: "Δ-Δ 결선 변압기 중 1대가 고장 나 2대로 3상 운전하는 방식은?", options: ["V-V 결선", "Y-Y 결선", "Y-Δ 결선", "스코트 결선"], optionDefs: ["2대만으로 3상 전력을 공급하는 응급 결선(출력비 57.7%)입니다.", "3대 성형 결선입니다.", "1차 Y, 2차 Δ 결선입니다.", "3상을 2상으로 변환하는 결선입니다."], answer: 0, exp: "변압기 1대 고장 시 응급 운전은 V결선입니다." },
+        { subject: "전력공학", level: "표준", source: "기출형 연습문제", q: "교류 회로 역률 개선을 위해 부하와 병렬 연결하는 설비는?", options: ["전력용 콘덴서", "직렬 리액터", "변류기 (CT)", "계기용 변압기 (PT)"], optionDefs: ["진상 무효전력을 공급해 뒤진 역률을 개선합니다.", "고조파·돌입전류 억제를 위해 콘덴서와 직렬 연결합니다.", "대전류 계측용 변성기입니다.", "고전압 계측용 변성기입니다."], answer: 0, exp: "역률 개선에는 전력용 콘덴서를 병렬 설치합니다." }
+      ],
       it: [
-        {
-          q: "전원이 꺼지면 저장된 내용이 모두 사라지는 휘발성 주기억장치는 무엇인가요?",
-          options: ["RAM", "ROM", "SSD", "HDD"],
-          optionDefs: [
-            "임의 접근 메모리(Random Access Memory)로, 실행 중인 프로그램을 임시 저장하며 전원이 꺼지면 내용이 사라집니다.",
-            "읽기 전용 메모리(Read Only Memory)로, 전원이 꺼져도 데이터가 지워지지 않는 비휘발성 메모리입니다.",
-            "반도체 플래시 메모리를 이용해 데이터를 영구 보관하는 비휘발성 보조기억장치입니다.",
-            "자기 디스크를 이용해 데이터를 영구 저장하는 비휘발성 보조기억장치입니다."
-          ],
-          answer: 0,
-          exp: "RAM은 작업 속도가 빠르지만 전원이 차단되면 데이터가 소멸하는 휘발성 메모리입니다."
-        },
-        {
-          q: "관계형 데이터베이스에서 각 행(레코드)을 고유하게 식별하며, 중복이나 NULL 값을 가질 수 없는 키는?",
-          options: ["기본키 (Primary Key)", "외래키 (Foreign Key)", "후보키 (Candidate Key)", "대체키 (Alternate Key)"],
-          optionDefs: [
-            "테이블의 모든 레코드를 유일하게 식별하는 대표 키로, 중복 값과 빈 값(NULL)을 절대 가질 수 없습니다.",
-            "다른 테이블의 기본키를 참조하여 두 테이블을 연결해 주는 키로, 중복과 NULL이 허용됩니다.",
-            "기본키가 될 수 있는 자격을 가진 모든 최소 속성 집합입니다.",
-            "후보키 중에서 기본키로 선택되지 못한 나머지 키들입니다."
-          ],
-          answer: 0,
-          exp: "개체 무결성에 따라 기본키(PK)는 유일성과 NOT NULL 조건을 반드시 만족해야 합니다."
-        },
-        {
-          q: "스프레드시트(엑셀)에서 지정한 조건을 만족하는 셀의 개수를 구하는 함수는?",
-          options: ["COUNTIF", "SUMIF", "AVERAGEIF", "VLOOKUP"],
-          optionDefs: [
-            "지정한 범위 내에서 특정 조건을 만족하는 셀의 '개수'를 세어주는 함수입니다.",
-            "지정한 조건을 만족하는 셀들의 '합계'를 구하는 함수입니다.",
-            "지정한 조건을 만족하는 셀들의 '평균'을 구하는 함수입니다.",
-            "표의 첫 열에서 값을 찾아 같은 행의 다른 열 데이터를 불러오는 찾기/참조 함수입니다."
-          ],
-          answer: 0,
-          exp: "조건부 개수는 COUNTIF, 조건부 합계는 SUMIF입니다."
-        },
-        {
-          q: "도메인 이름(예: www.google.com)을 컴퓨터가 이해할 수 있는 IP 주소로 변환해 주는 시스템은?",
-          options: ["DNS", "DHCP", "ARP", "SMTP"],
-          optionDefs: [
-            "Domain Name System으로, 영문 도메인 주소를 숫자로 된 IP 주소로 변환해 주는 시스템입니다.",
-            "네트워크에 접속한 기기에 IP 주소를 자동으로 할당해 주는 프로토콜입니다.",
-            "논리적인 IP 주소를 물리적인 MAC 주소로 변환해 주는 프로토콜입니다.",
-            "이메일을 발송(송신)할 때 사용하는 표준 프로토콜입니다."
-          ],
-          answer: 0,
-          exp: "DNS는 인터넷의 전화번호부 역할을 하며 도메인 이름과 IP 주소를 연결합니다."
-        },
-        {
-          q: "자료구조 중 가장 나중에 들어온 데이터가 가장 먼저 나가는 후입선출(LIFO) 방식의 구조는?",
-          options: ["스택 (Stack)", "큐 (Queue)", "트리 (Tree)", "그래프 (Graph)"],
-          optionDefs: [
-            "가장 나중에 삽입된 데이터가 가장 먼저 삭제되는 후입선출(LIFO) 방식의 자료구조입니다.",
-            "먼저 들어온 데이터가 먼저 나가는 선입선출(FIFO) 방식의 자료구조입니다.",
-            "노드와 간선으로 이루어진 계층적 비선형 자료구조입니다.",
-            "정점과 간선으로 연결된 네트워크 형태의 비선형 자료구조입니다."
-          ],
-          answer: 0,
-          exp: "스택은 후입선출(LIFO), 큐는 선입선출(FIFO)입니다."
-        },
-        {
-          q: "악성 소프트웨어 중 사용자의 중요 파일을 암호화한 뒤 복호화 대가로 금전을 요구하는 공격은?",
-          options: ["랜섬웨어 (Ransomware)", "피싱 (Phishing)", "스니핑 (Sniffing)", "디도스 (DDoS)"],
-          optionDefs: [
-            "PC의 파일을 암호화해 인질로 잡고 몸값(금전)을 요구하는 악성코드입니다.",
-            "기관을 사칭한 가짜 웹사이트나 메일로 개인정보를 낚아채는 사기 수법입니다.",
-            "네트워크상의 데이터 패킷을 몰래 엿듣고 가로채는 도청 공격입니다.",
-            "수많은 좀비 PC로 대량 트래픽을 발생시켜 서버를 마비시키는 서비스 거부 공격입니다."
-          ],
-          answer: 0,
-          exp: "랜섬웨어는 파일 암호화 및 금전 요구가 핵심 특징입니다."
-        }
+        { subject: "컴퓨터일반", level: "기초", source: "기출형 연습문제", q: "전원이 꺼지면 저장 내용이 사라지는 휘발성 주기억장치는?", options: ["RAM", "ROM", "SSD", "HDD"], optionDefs: ["실행 중인 작업을 임시 저장하는 휘발성 메모리입니다.", "전원이 꺼져도 유지되는 비휘발성 메모리입니다.", "반도체 기반 보조기억장치입니다.", "자기 디스크 기반 보조기억장치입니다."], answer: 0, exp: "RAM은 휘발성, ROM/SSD/HDD는 비휘발성입니다." },
+        { subject: "데이터베이스", level: "표준", source: "기출형 연습문제", q: "테이블의 각 행을 유일하게 식별하며 중복과 NULL을 허용하지 않는 키는?", options: ["기본키 (PK)", "외래키 (FK)", "후보키", "대체키"], optionDefs: ["개체 무결성을 만족해야 하는 테이블의 대표 식별 키입니다.", "다른 테이블의 기본키를 참조하는 연결 키입니다.", "기본키 자격이 있는 최소 속성 집합입니다.", "후보키 중 기본키로 선택되지 않은 키입니다."], answer: 0, exp: "기본키는 유일성과 NOT NULL 조건을 만족해야 합니다." },
+        { subject: "네트워크", level: "표준", source: "기출형 연습문제", q: "도메인 이름을 IP 주소로 변환해 주는 시스템은?", options: ["DNS", "DHCP", "ARP", "SMTP"], optionDefs: ["영문 도메인 주소를 숫자 IP 주소로 변환합니다.", "IP 주소를 자동 할당합니다.", "IP 주소를 MAC 주소로 변환합니다.", "이메일 송신 프로토콜입니다."], answer: 0, exp: "DNS는 인터넷의 전화번호부 역할을 합니다." },
+        { subject: "자료구조", level: "표준", source: "기출형 연습문제", q: "나중에 들어온 데이터가 먼저 나가는 후입선출(LIFO) 구조는?", options: ["스택 (Stack)", "큐 (Queue)", "트리 (Tree)", "그래프 (Graph)"], optionDefs: ["Last In First Out 방식의 선형 자료구조입니다.", "선입선출(FIFO) 방식입니다.", "계층형 비선형 자료구조입니다.", "정점과 간선의 네트워크 구조입니다."], answer: 0, exp: "스택은 LIFO, 큐는 FIFO입니다." },
+        { subject: "정보보안", level: "기초", source: "기출형 연습문제", q: "정보보안의 3대 핵심 요소(CIA)에 해당하지 않는 것은?", options: ["휘발성", "기밀성", "무결성", "가용성"], optionDefs: ["RAM의 물리적 특성이며 보안 3요소가 아닙니다.", "허가된 사용자만 접근 가능함을 뜻합니다.", "무단 변조 없이 정확성을 유지함입니다.", "필요할 때 언제든 사용 가능함입니다."], answer: 0, exp: "CIA = 기밀성, 무결성, 가용성." },
+        { subject: "네트워크", level: "심화", source: "기출형 연습문제", q: "연결 지향형으로 흐름·오류 제어를 수행하며 신뢰성을 보장하는 프로토콜은?", options: ["TCP", "UDP", "IP", "ICMP"], optionDefs: ["3-Way Handshaking으로 연결을 맺고 정확한 전달을 보장합니다.", "속도 중심의 비연결형 프로토콜입니다.", "패킷 경로 지정을 담당합니다.", "오류·상태 보고용 프로토콜입니다."], answer: 0, exp: "정확성은 TCP, 실시간 속도는 UDP입니다." },
+        { subject: "데이터베이스", level: "표준", source: "기출형 연습문제", q: "테이블 구조를 생성(CREATE)·변경(ALTER)·삭제(DROP)하는 언어는?", options: ["DDL (데이터 정의어)", "DML (데이터 조작어)", "DCL (데이터 제어어)", "SQL 주석"], optionDefs: ["스키마와 테이블 뼈대를 정의합니다.", "데이터 조회·삽입·수정·삭제를 담당합니다.", "권한 부여·회수 및 보안을 담당합니다.", "코드 설명용 문장입니다."], answer: 0, exp: "구조는 DDL, 데이터 처리는 DML입니다." },
+        { subject: "컴퓨터일반", level: "기초", source: "기출형 연습문제", q: "CPU와 RAM 사이의 속도 차이를 줄여주는 초고속 메모리는?", options: ["캐시 메모리", "가상 메모리", "플래시 메모리", "자기 테이프"], optionDefs: ["자주 쓰는 데이터를 임시 보관하는 고속 SRAM입니다.", "디스크 일부를 RAM처럼 쓰는 기법입니다.", "비휘발성 반도체 메모리입니다.", "대용량 백업용 순차 장치입니다."], answer: 0, exp: "캐시 메모리는 병목현상을 줄여줍니다." }
       ],
-
-      // 4. 한국사능력검정시험 분야
       history: [
-        {
-          q: "세종대왕이 집현전 학자들과 함께 창제하여 1446년에 반포한 우리 고유 문자는 무엇인가요?",
-          options: ["훈민정음", "이두", "향찰", "구결"],
-          optionDefs: [
-            "백성을 가르치는 바른 소리라는 뜻으로, 세종이 창제하여 1446년 반포한 표음문자(한글)입니다.",
-            "한자의 음과 뜻을 빌려 우리말 어순에 맞게 표기하던 삼국시대 이후의 차자 표기법입니다.",
-            "신라 시대에 향가를 기록하기 위해 한자의 음과 뜻을 빌려 전면적으로 표기한 방식입니다.",
-            "한문을 읽을 때 문법적 관계를 표시하기 위해 구절 사이에 삽입하던 토씨 표기법입니다."
-          ],
-          answer: 0,
-          exp: "세종대왕은 백성들이 쉽게 글을 익히도록 1443년 훈민정음을 창제하고 1446년 반포했습니다."
-        },
-        {
-          q: "임진왜란 당시 한산도 대첩에서 학익진 전법을 사용하여 왜군을 크게 물리친 장군은?",
-          options: ["이순신", "권율", "김시민", "곽재우"],
-          optionDefs: [
-            "삼도수군통제사로서 옥포·한산도·명량·노량 해전을 승리로 이끈 조선 수군의 명장입니다.",
-            "행주대첩에서 관군과 의병을 이끌고 왜군을 크게 격퇴한 도원수입니다.",
-            "진주성 전투(제1차)에서 민관군과 함께 왜군의 침입을 막아낸 진주목사입니다.",
-            "붉은 옷을 입고 활약하여 '홍의장군'이라 불리며 경상도 의령에서 최초로 의병을 일으킨 인물입니다."
-          ],
-          answer: 0,
-          exp: "한산도 대첩(1592)은 이순신 장군이 학익진 전술로 일본 수군을 대파한 임진왜란 3대 대첩 중 하나입니다."
-        },
-        {
-          q: "신라 진흥왕 때 국가적인 인재 양성 조직으로 개편되어 화랑도와 낭도가 활동하며 삼국통일의 원동력이 된 제도는?",
-          options: ["화랑도", "화백회의", "골품제", "독서삼품과"],
-          optionDefs: [
-            "원광법사의 세속오계를 계율로 삼아 심신을 단련하고 국가 인재를 양성한 신라의 청소년 수련 단체입니다.",
-            "신라의 귀족 대표들이 모여 국가의 중대사를 만장일치제로 의결하던 귀족 회의 기구입니다.",
-            "혈통에 따라 신라 사회의 관등 승진과 일상생활까지 엄격히 제한했던 폐쇄적 신분 제도입니다.",
-            "통일신라 원성왕 때 유교 경전의 이해 수준을 시험하여 관리를 선발하려 했던 제도입니다."
-          ],
-          answer: 0,
-          exp: "화랑도는 계층 간 갈등을 완화하고 김유신·관창 같은 삼국통일의 주역들을 배출했습니다."
-        },
-        {
-          q: "고려 시대에 거란의 침입을 부처의 힘으로 물리치기 위해 제작되었으며, 현재 합천 해인사에 보관된 문화유산은?",
-          options: ["팔만대장경 (재조대장경)", "직지심체요절", "삼국사기", "훈민정음 해례본"],
-          optionDefs: [
-            "몽골 침입기(고종 때)에 강화도에서 조판된 목판 대장경으로, 오탈자가 거의 없고 보존 상태가 완벽해 유네스코 세계기록유산에 등재되었습니다.",
-            "1377년 청주 흥덕사에서 간행된 현존하는 세계 최고(最古)의 금속활자본입니다.",
-            "고려 인종 때 김부식이 왕명을 받아 기전체 형식으로 편찬한 현존 가장 오래된 역사서입니다.",
-            "훈민정음의 창제 원리와 사용법을 한문으로 해설한 책으로, 안동에서 발견되었습니다."
-          ],
-          answer: 0,
-          exp: "합천 해인사 장경판전에 보관된 팔만대장경은 유네스코 세계기록유산입니다."
-        },
-        {
-          q: "1919년 3·1 운동의 결과로 중국 상하이에서 수립되어 대한민국 임시헌법을 제정하고 독립운동을 총괄한 기관은?",
-          options: ["대한민국 임시정부", "신민회", "독립협회", "조선건국준비위원회"],
-          optionDefs: [
-            "1919년 4월 상하이에서 수립된 우리 역사상 최초의 민주공화제 정부로, 연통제와 교통국을 운영했습니다.",
-            "1907년 안창호·양기탁 등이 조직한 비밀결사로, 국권 회복과 공화정 수립을 목표로 했습니다.",
-            "1896년 서재필 등이 창립하여 독립문 건립과 만민공동회 개최를 주도한 개화 단체입니다.",
-            "1945년 광복 직후 여운형 등이 치안 유지와 새 국가 건설을 위해 조직한 단체입니다."
-          ],
-          answer: 0,
-          exp: "3·1 운동 이후 국내외 독립운동 세력을 하나로 모으기 위해 상하이에서 대한민국 임시정부가 출범했습니다."
-        },
-        {
-          q: "조선 후기 실학자 정약용이 거중기를 설계하여 축조에 활용하였으며, 유네스코 세계유산으로 지정된 성곽은?",
-          options: ["수원 화성", "남한산성", "북한산성", "공주 공산성"],
-          optionDefs: [
-            "정조가 아버지 사도세자의 능을 옮기면서 정치·군사·상업적 기능을 갖춘 신도시로 건설한 근대 성곽 건축의 백미입니다.",
-            "병자호란 당시 인조가 피신하여 청나라군에 맞서 항전했던 경기도 광주의 산성입니다.",
-            "숙종 때 도성 방어를 강화하기 위해 서울 북쪽 북한산에 축조한 산성입니다.",
-            "백제 웅진 시기의 왕도로서 백제 역사를 간직한 충남 공주의 성곽입니다."
-          ],
-          answer: 0,
-          exp: "수원 화성은 정조의 개혁 정치가 담긴 계획도시로, 정약용의 거중기와 녹로가 사용되었습니다."
-        }
+        { subject: "고대사", level: "기초", source: "기출형 연습문제", q: "단군왕검이 고조선을 건국하며 내세운 건국 이념은?", options: ["홍익인간", "제세이화", "숭유억불", "척화주전"], optionDefs: ["널리 인간 세상을 이롭게 한다는 고조선의 건국 이념입니다.", "환웅이 신시를 열 때 내세운 말입니다.", "조선의 유교 중심 정책입니다.", "흥선대원군의 대외 강경책입니다."], answer: 0, exp: "고조선의 건국 이념은 홍익인간입니다." },
+        { subject: "삼국시대", level: "표준", source: "기출형 연습문제", q: "신라 진흥왕 때 개편되어 삼국통일의 인재를 양성한 조직은?", options: ["화랑도", "화백회의", "골품제", "독서삼품과"], optionDefs: ["세속오계를 계율로 심신을 단련한 청소년 수련 단체입니다.", "귀족들의 만장일치 의결 기구입니다.", "신라의 폐쇄적 신분 제도입니다.", "통일신라의 관리 선발 시도입니다."], answer: 0, exp: "화랑도는 계층 갈등을 완화하고 통일 인재를 길러냈습니다." },
+        { subject: "고려시대", level: "표준", source: "기출형 연습문제", q: "고려 광종 때 왕권 강화를 위해 시행한 두 가지 정책은?", options: ["노비안검법과 과거제", "전시과와 12목", "전민변정도감과 쌍성총관부 공격", "훈요 10조와 사심관"], optionDefs: ["호족의 노비를 양인으로 해방하고 신진 관료를 등용했습니다.", "경종·성종 시기 정책입니다.", "공민왕의 반원 자주 개혁입니다.", "태조 왕건의 정책입니다."], answer: 0, exp: "광종은 노비안검법과 과거제로 왕권을 강화했습니다." },
+        { subject: "조선전기", level: "기초", source: "기출형 연습문제", q: "세종대왕이 창제하여 1446년에 반포한 고유 문자는?", options: ["훈민정음", "이두", "향찰", "구결"], optionDefs: ["백성을 가르치는 바른 소리라는 뜻의 표음문자입니다.", "한자 음과 뜻을 빌린 차자 표기입니다.", "신라 향가 표기 방식입니다.", "한문 구절 사이 토씨 표기법입니다."], answer: 0, exp: "훈민정음은 1443년 창제, 1446년 반포되었습니다." },
+        { subject: "조선후기", level: "표준", source: "기출형 연습문제", q: "정조 때 정약용이 거중기를 설계해 축조에 활용한 성곽은?", options: ["수원 화성", "남한산성", "북한산성", "공주 공산성"], optionDefs: ["정조의 개혁 정치가 담긴 계획도시로 세계유산입니다.", "병자호란 당시 인조가 피신한 성입니다.", "숙종 때 도성 방어용 산성입니다.", "백제 웅진 시기 성곽입니다."], answer: 0, exp: "수원 화성은 실학의 과학 기술이 집약된 성곽입니다." },
+        { subject: "근대사", level: "표준", source: "기출형 연습문제", q: "1876년 일본과 체결한 최초의 근대적 불평등 조약은?", options: ["강화도 조약", "조·미 수호 통상 조약", "을사늑약", "제물포 조약"], optionDefs: ["영사재판권·해안측량권 등을 허용한 최초의 불평등 조약입니다.", "1882년 서양과 맺은 최초 조약입니다.", "1905년 외교권을 박탈당한 조약입니다.", "1882년 임오군란 결과 체결된 조약입니다."], answer: 0, exp: "강화도 조약은 운요호 사건을 계기로 체결되었습니다." },
+        { subject: "일제강점기", level: "표준", source: "기출형 연습문제", q: "1919년 3·1 운동 이후 상하이에서 수립된 최초의 민주공화제 정부는?", options: ["대한민국 임시정부", "신민회", "독립협회", "조선건국준비위원회"], optionDefs: ["연통제·교통국을 운영하며 독립운동을 총괄했습니다.", "1907년 조직된 비밀결사입니다.", "1896년 창립된 개화 단체입니다.", "1945년 광복 직후 조직된 단체입니다."], answer: 0, exp: "3·1 운동의 결실로 대한민국 임시정부가 출범했습니다." },
+        { subject: "현대사", level: "기초", source: "기출형 연습문제", q: "1960년 3·15 부정선거에 항거해 이승만 하야를 이끌어낸 혁명은?", options: ["4·19 혁명", "5·18 민주화 운동", "6월 민주 항쟁", "부마 민주 항쟁"], optionDefs: ["학생과 시민이 주도해 독재 정권을 무너뜨린 민주 혁명입니다.", "1980년 광주에서 일어난 민주화 운동입니다.", "1987년 대통령 직선제를 이끌어낸 항쟁입니다.", "1979년 부산·마산에서 일어난 항쟁입니다."], answer: 0, exp: "4·19(1960) → 5·18(1980) → 6월 항쟁(1987)." }
       ]
     };
 
-    // 로컬스토리지에서 전체 문제 은행 로드
-    let allBanks = JSON.parse(localStorage.getItem('cert_all_banks_v3')) || defaultQuestionBanks;
-    let currentCategory = localStorage.getItem('cert_selected_cat_v3') || 'facility';
-    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v3')) || [];
-    let todos = JSON.parse(localStorage.getItem('cert_todos_v3')) || [
-      { text: "원하는 자격증 분야 선택 후 기출문제 풀기", done: false },
-      { text: "틀린 문제의 오답 vs 정답 정의 비교 해설 확인하기", done: false }
-    ];
+    let allBanks = JSON.parse(localStorage.getItem('cert_banks_v4')) || defaultQuestionBanks;
+    let currentCategory = localStorage.getItem('cert_cat_v4') || 'facility';
+    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v4')) || [];
 
-    // 현재 회차의 랜덤 문제 세션
     let activeQuestions = [];
     let currentIdx = 0;
     let score = 0;
     let answered = false;
+    let quizStartTime = 0;
+    let sessionResults = []; // { q, subject, isCorrect }
 
-    // 오답 재도전 상태 변수
     let retryList = [];
     let retryIdx = 0;
     let retryAnswered = false;
 
-    // 타이머 변수
-    let timerSeconds = parseInt(localStorage.getItem('cert_timer_v3')) || 0;
-    let timerInterval = null;
-
-    // 배열 무작위 셔플 (Fisher-Yates)
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1158,219 +717,90 @@
       return copy;
     }
 
-    // 개별 문제의 1~4번 보기와 각 보기의 정의(optionDefs)를 함께 무작위로 섞음
     function shuffleQuestionOptions(qObj) {
-      const defs = qObj.optionDefs || qObj.options.map(() => "해당 보기는 문제의 조건과 일치하지 않는 개념입니다.");
-      const indexedOptions = qObj.options.map((text, idx) => ({
-        text,
-        def: defs[idx],
-        isCorrect: idx === qObj.answer
-      }));
-      const shuffled = shuffleArray(indexedOptions);
+      const defs = qObj.optionDefs || qObj.options.map(() => "문제 조건과 일치하지 않는 보기입니다.");
+      const indexed = qObj.options.map((text, idx) => ({ text, def: defs[idx], isCorrect: idx === qObj.answer }));
+      const shuffled = shuffleArray(indexed);
       return {
-        q: qObj.q,
+        ...qObj,
         category: qObj.category || currentCategory,
-        options: shuffled.map(item => item.text),
-        optionDefs: shuffled.map(item => item.def),
-        answer: shuffled.findIndex(item => item.isCorrect),
-        exp: qObj.exp
+        options: shuffled.map(i => i.text),
+        optionDefs: shuffled.map(i => i.def),
+        answer: shuffled.findIndex(i => i.isCorrect)
       };
     }
 
-    // 자격증 분야 변경
+    function updateTotalInfo() {
+      const total = Object.values(allBanks).reduce((sum, arr) => sum + arr.length, 0);
+      document.getElementById('total-bank-info').innerText = `전체 ${total}문제 수록`;
+    }
+
     function selectCategory(catKey) {
       currentCategory = catKey;
-      localStorage.setItem('cert_selected_cat_v3', catKey);
-
-      document.querySelectorAll('.cert-cat-btn').forEach(btn => btn.classList.remove('selected'));
-      const selectedBtn = document.getElementById('cat-btn-' + catKey);
-      if (selectedBtn) selectedBtn.classList.add('selected');
-
+      localStorage.setItem('cert_cat_v4', catKey);
+      document.querySelectorAll('.cert-cat-btn').forEach(b => b.classList.remove('selected'));
+      const btn = document.getElementById('cat-btn-' + catKey);
+      if (btn) btn.classList.add('selected');
       generateNewQuizSession(false);
     }
 
-    // 현재 선택된 자격증 은행에서 새로운 랜덤 문제 세션 생성
-    function generateNewQuizSession(showNotice = false) {
+    function generateNewQuizSession(showAlert = false) {
       const bank = allBanks[currentCategory] || [];
-      const shuffledBank = shuffleArray(bank);
-      const selected = shuffledBank.slice(0, 20);
-      activeQuestions = selected.map(qObj => shuffleQuestionOptions({ ...qObj, category: currentCategory }));
-
+      activeQuestions = shuffleArray(bank).map(q => shuffleQuestionOptions({ ...q, category: currentCategory }));
       currentIdx = 0;
       score = 0;
-      document.getElementById('current-cat-label').innerText = categoryNames[currentCategory];
-      document.getElementById('pool-count').innerText = `현재 분야 보유 문제: ${bank.length}문제`;
+      sessionResults = [];
+      quizStartTime = Date.now();
+      document.getElementById('pool-count').innerText = `보유: ${bank.length}문제`;
+      document.getElementById('btn-ask-ai').style.display = 'inline-block';
+      updateTotalInfo();
       renderQuestion();
-
-      if (showNotice) {
-        alert(`🔀 [${categoryNames[currentCategory]}] 분야의 문제와 보기를 새롭게 섞었습니다!`);
-      }
+      if (showAlert) alert(`[${categoryNames[currentCategory]}] 문제를 새로 섞었습니다.`);
     }
 
-    // 초기화 실행
     window.onload = function() {
-      loadDDay();
-      renderTodos();
-      updateTimerDisplay();
       selectCategory(currentCategory);
       renderWrongNotes();
     };
 
-    // 탭 전환
     function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-      
-      if (btnEl) {
-        btnEl.classList.add('active');
-      } else {
-        const indexMap = { planner: 0, quiz: 1, wrong: 2, ai: 3 };
-        document.querySelectorAll('.tab-btn')[indexMap[tabName]].classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      else {
+        const idxMap = { quiz: 0, wrong: 1, ai: 2 };
+        document.querySelectorAll('.tab-btn')[idxMap[tabName]].classList.add('active');
       }
       document.getElementById('tab-' + tabName).classList.add('active');
     }
 
-    // D-Day 기능
-    function saveDDay() {
-      const name = document.getElementById('input-cert-name').value.trim();
-      const date = document.getElementById('input-cert-date').value;
-      if (!name || !date) {
-        alert("자격증 이름과 시험 날짜를 모두 입력해 주세요!");
-        return;
-      }
-      localStorage.setItem('cert_dday_info_v3', JSON.stringify({ name, date }));
-      loadDDay();
+    function renderMetaBadges(elId, qObj) {
+      document.getElementById(elId).innerHTML = `
+        <span class="badge badge-source">📌 ${escapeHtml(qObj.source || '기출형 연습문제')}</span>
+        <span class="badge badge-subject">📚 ${escapeHtml(qObj.subject || '일반')}</span>
+        <span class="badge badge-level">⭐ ${escapeHtml(qObj.level || '표준')}</span>
+      `;
     }
 
-    function loadDDay() {
-      const saved = JSON.parse(localStorage.getItem('cert_dday_info_v3'));
-      if (!saved) return;
-
-      document.getElementById('display-cert-name').innerText = saved.name;
-      document.getElementById('display-target-date').innerText = `시험일: ${saved.date}`;
-      document.getElementById('input-cert-name').value = saved.name;
-      document.getElementById('input-cert-date').value = saved.date;
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(saved.date);
-      target.setHours(0, 0, 0, 0);
-
-      const diffTime = target - today;
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      const ddayEl = document.getElementById('display-dday');
-      if (diffDays > 0) {
-        ddayEl.innerText = `D-${diffDays}`;
-        ddayEl.style.color = 'var(--accent-blue)';
-      } else if (diffDays === 0) {
-        ddayEl.innerText = `D-DAY! 🔥`;
-        ddayEl.style.color = 'var(--accent-green)';
-      } else {
-        ddayEl.innerText = `D+${Math.abs(diffDays)}`;
-        ddayEl.style.color = 'var(--text-sub)';
-      }
-    }
-
-    // 타이머 기능
-    function updateTimerDisplay() {
-      const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
-      const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
-      const secs = String(timerSeconds % 60).padStart(2, '0');
-      document.getElementById('timer-display').innerText = `${hrs}:${mins}:${secs}`;
-    }
-
-    function startTimer() {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        timerSeconds++;
-        localStorage.setItem('cert_timer_v3', timerSeconds);
-        updateTimerDisplay();
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
-
-    function resetTimer() {
-      pauseTimer();
-      timerSeconds = 0;
-      localStorage.setItem('cert_timer_v3', 0);
-      updateTimerDisplay();
-    }
-
-    // 투두리스트 기능
-    function renderTodos() {
-      const listEl = document.getElementById('todo-list');
-      listEl.innerHTML = '';
-      let doneCount = 0;
-
-      todos.forEach((todo, idx) => {
-        if (todo.done) doneCount++;
-        const li = document.createElement('li');
-        li.className = 'todo-item' + (todo.done ? ' done' : '');
-        li.innerHTML = `
-          <div class="todo-left" onclick="toggleTodo(${idx})">
-            <input type="checkbox" ${todo.done ? 'checked' : ''} style="width:16px; height:16px; accent-color: var(--accent-green);">
-            <span>${escapeHtml(todo.text)}</span>
-          </div>
-          <button class="delete-btn" onclick="deleteTodo(${idx})">✕</button>
-        `;
-        listEl.appendChild(li);
-      });
-
-      document.getElementById('todo-progress').innerText = `${doneCount} / ${todos.length} 완료`;
-      localStorage.setItem('cert_todos_v3', JSON.stringify(todos));
-    }
-
-    function addTodo() {
-      const input = document.getElementById('todo-input');
-      const text = input.value.trim();
-      if (!text) return;
-      todos.push({ text, done: false });
-      input.value = '';
-      renderTodos();
-    }
-
-    function toggleTodo(idx) {
-      todos[idx].done = !todos[idx].done;
-      renderTodos();
-    }
-
-    function deleteTodo(idx) {
-      todos.splice(idx, 1);
-      renderTodos();
-    }
-
-    // 오답 vs 정답 비교 해설 HTML 생성기
     function buildExplanationHtml(currentQ, selectedIdx, isRetry = false) {
       const isCorrect = selectedIdx === currentQ.answer;
       const correctText = currentQ.options[currentQ.answer];
-      const correctDef = currentQ.optionDefs ? currentQ.optionDefs[currentQ.answer] : currentQ.exp;
+      const correctDef = currentQ.optionDefs[currentQ.answer];
 
       if (isCorrect) {
-        const prefix = isRetry 
-          ? `<div style="color:var(--accent-green); font-weight:700; margin-bottom:6px;">🎓 정답입니다! 오답노트에서 자동으로 졸업했습니다!</div>`
-          : `<div style="color:var(--accent-green); font-weight:700; margin-bottom:6px;">🎉 정답입니다! 정확하게 알고 계시네요!</div>`;
         return `
-          ${prefix}
-          <div class="compare-card compare-right" style="margin-top:8px;">
+          <div style="color:var(--accent-green); font-weight:700; margin-bottom:6px;">${isRetry ? '🎓 정답! 오답노트에서 자동 졸업했습니다.' : '🎉 정답입니다!'}</div>
+          <div class="compare-card compare-right">
             <div class="compare-right-title">✅ 정답 정의: ${escapeHtml(correctText)}</div>
             <div>${escapeHtml(correctDef)}</div>
           </div>
-          <div style="margin-top:10px; color:var(--text-sub); font-size:0.86rem;">💡 <strong>핵심 요약:</strong> ${escapeHtml(currentQ.exp)}</div>
+          <div style="margin-top:8px; color:var(--text-sub); font-size:0.82rem;">💡 <strong>요약:</strong> ${escapeHtml(currentQ.exp)}</div>
         `;
       } else {
         const wrongText = currentQ.options[selectedIdx];
-        const wrongDef = currentQ.optionDefs ? currentQ.optionDefs[selectedIdx] : "문제에서 요구하는 조건과 다른 개념입니다.";
-        const headerMsg = isRetry
-          ? `<div style="color:var(--accent-red); font-weight:700; margin-bottom:4px;">😅 아쉽네요! 선택한 오답과 정답의 차이를 비교해 보세요.</div>`
-          : `<div style="color:var(--accent-red); font-weight:700; margin-bottom:4px;">❌ 오답입니다! 내가 고른 답과 정답의 정의를 비교해 보세요.</div>`;
-
+        const wrongDef = currentQ.optionDefs[selectedIdx];
         return `
-          ${headerMsg}
+          <div style="color:var(--accent-red); font-weight:700; margin-bottom:4px;">❌ 오답입니다! 내가 고른 답과 정답을 비교해 보세요.</div>
           <div class="compare-grid">
             <div class="compare-card compare-wrong">
               <div class="compare-wrong-title">❌ 내가 고른 답: ${escapeHtml(wrongText)}</div>
@@ -1381,37 +811,29 @@
               <div>${escapeHtml(correctDef)}</div>
             </div>
           </div>
-          <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); color:var(--text-main); font-size:0.88rem;">
-            💡 <strong>차이점 핵심 정리:</strong> ${escapeHtml(currentQ.exp)}
-          </div>
+          <div style="margin-top:10px; font-size:0.82rem; color:var(--text-main);">💡 <strong>핵심:</strong> ${escapeHtml(currentQ.exp)}</div>
         `;
       }
     }
 
-    // 퀴즈 기능
     function renderQuestion() {
       answered = false;
       document.getElementById('next-btn').style.display = 'none';
       document.getElementById('explanation-box').style.display = 'none';
 
       if (currentIdx >= activeQuestions.length) {
-        document.getElementById('quiz-progress').innerText = `퀴즈 완료!`;
-        document.getElementById('question-text').innerHTML = `🎉 [${categoryNames[currentCategory]}] ${activeQuestions.length}문제를 모두 풀었습니다!<br><span style="font-size:0.95rem; color:var(--text-sub); font-weight:normal;">최종 점수: ${score} / ${activeQuestions.length}점 (틀린 문제는 오답·정답 비교 내용과 함께 오답노트에 저장되었습니다)</span>`;
-        document.getElementById('options-container').innerHTML = `
-          <button class="btn btn-primary" onclick="generateNewQuizSession(false)" style="width:100%; padding:14px; margin-bottom:8px;">🔀 같은 분야 랜덤 셔플로 다시 도전하기</button>
-          <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%; padding:14px;">🚨 틀린 문제만 바로 복습하기</button>
-        `;
+        renderReport();
         return;
       }
 
       const currentQ = activeQuestions[currentIdx];
       document.getElementById('quiz-progress').innerText = `문제 ${currentIdx + 1} / ${activeQuestions.length}`;
-      document.getElementById('quiz-score').innerText = `현재 점수: ${score}점`;
+      document.getElementById('quiz-score').innerText = `점수: ${score}`;
+      renderMetaBadges('question-meta', currentQ);
       document.getElementById('question-text').innerText = `Q${currentIdx + 1}. ${currentQ.q}`;
 
       const optContainer = document.getElementById('options-container');
       optContainer.innerHTML = '';
-
       currentQ.options.forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.className = 'option-btn';
@@ -1424,15 +846,17 @@
     function checkAnswer(selectedIdx, btnEl) {
       if (answered) return;
       answered = true;
-
       const currentQ = activeQuestions[currentIdx];
       const buttons = document.querySelectorAll('#options-container .option-btn');
       buttons.forEach(b => b.disabled = true);
 
-      if (selectedIdx === currentQ.answer) {
+      const isCorrect = selectedIdx === currentQ.answer;
+      sessionResults.push({ q: currentQ.q, subject: currentQ.subject || '일반', isCorrect });
+
+      if (isCorrect) {
         btnEl.classList.add('correct');
         score++;
-        document.getElementById('quiz-score').innerText = `현재 점수: ${score}점`;
+        document.getElementById('quiz-score').innerText = `점수: ${score}`;
       } else {
         btnEl.classList.add('wrong');
         buttons[currentQ.answer].classList.add('correct');
@@ -1450,112 +874,143 @@
       renderQuestion();
     }
 
+    // 퀴즈 종료 후 상세 결과 & 과목별 약점 리포트
+    function renderReport() {
+      const elapsedSec = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
+      const min = Math.floor(elapsedSec / 60);
+      const sec = elapsedSec % 60;
+      const accuracy = Math.round((score / activeQuestions.length) * 100);
+
+      // 과목별 통계
+      const subjStats = {};
+      sessionResults.forEach(r => {
+        if (!subjStats[r.subject]) subjStats[r.subject] = { total: 0, correct: 0 };
+        subjStats[r.subject].total++;
+        if (r.isCorrect) subjStats[r.subject].correct++;
+      });
+
+      const weakBarsHtml = Object.entries(subjStats).map(([subj, st]) => {
+        const pct = Math.round((st.correct / st.total) * 100);
+        const color = pct >= 80 ? 'var(--accent-green)' : (pct >= 50 ? 'var(--accent-yellow)' : 'var(--accent-red)');
+        return `
+          <div class="weak-bar-row">
+            <div class="weak-bar-top">
+              <span>${escapeHtml(subj)}</span>
+              <span style="color:${color}; font-weight:700;">${st.correct}/${st.total} (${pct}%)</span>
+            </div>
+            <div class="weak-bar-track"><div class="weak-bar-fill" style="width:${pct}%; background:${color};"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quiz-progress').innerText = '📊 학습 결과 리포트';
+      document.getElementById('question-meta').innerHTML = '';
+      document.getElementById('btn-ask-ai').style.display = 'none';
+
+      document.getElementById('question-text').innerHTML = `
+        <div style="font-size:1.05rem; margin-bottom:6px;">[${categoryNames[currentCategory]}] 퀴즈 완료!</div>
+        <div class="report-summary">
+          <div class="stat-box"><div class="stat-label">정답률</div><div class="stat-val">${accuracy}%</div></div>
+          <div class="stat-box"><div class="stat-label">맞힌 문제</div><div class="stat-val" style="color:var(--accent-green);">${score}/${activeQuestions.length}</div></div>
+          <div class="stat-box"><div class="stat-label">풀이 시간</div><div class="stat-val" style="color:var(--accent-purple);">${min}분 ${sec}초</div></div>
+        </div>
+        <div style="margin-top:12px; font-size:0.86rem; font-weight:700; margin-bottom:8px;">📉 과목별 성취도 & 약점 분석</div>
+        ${weakBarsHtml}
+      `;
+
+      document.getElementById('options-container').innerHTML = `
+        <button class="btn btn-primary" onclick="generateNewQuizSession(false)" style="width:100%;">🔀 같은 분야 다시 풀기</button>
+        <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%;">🚨 틀린 문제 오답노트 복습하기</button>
+      `;
+    }
+
     function addCustomQuestion() {
       const q = document.getElementById('new-q').value.trim();
+      const subject = document.getElementById('new-subject').value.trim() || '사용자 과목';
+      const level = document.getElementById('new-level').value;
       const o1 = document.getElementById('new-opt1').value.trim();
       const o2 = document.getElementById('new-opt2').value.trim();
       const o3 = document.getElementById('new-opt3').value.trim();
       const o4 = document.getElementById('new-opt4').value.trim();
       const ans = parseInt(document.getElementById('new-ans').value);
-      const exp = document.getElementById('new-exp').value.trim() || "사용자가 직접 등록한 문제의 핵심 해설입니다.";
+      const exp = document.getElementById('new-exp').value.trim() || '직접 추가한 문제의 해설입니다.';
 
       if (!q || !o1 || !o2 || !o3 || !o4) {
-        alert("문제와 4개의 보기를 모두 입력해 주세요!");
+        alert("문제와 보기 4개를 모두 입력해 주세요!");
         return;
       }
 
       const options = [o1, o2, o3, o4];
-      const optionDefs = options.map((opt, idx) => 
-        idx === ans 
-          ? `이 문제의 정답으로, ${exp}` 
-          : `'${opt}'은(는) 문제의 조건에 해당하지 않는 오답 보기입니다.`
-      );
+      const optionDefs = options.map((opt, idx) => idx === ans ? `정답입니다. ${exp}` : `'${opt}'은(는) 문제 조건과 다른 오답입니다.`);
 
-      if (!allBanks[currentCategory]) allBanks[currentCategory] = [];
-      allBanks[currentCategory].push({ q, options, optionDefs, answer: ans, exp });
-      localStorage.setItem('cert_all_banks_v3', JSON.stringify(allBanks));
-      document.getElementById('pool-count').innerText = `현재 분야 보유 문제: ${allBanks[currentCategory].length}문제`;
-
-      ['new-q', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
-      alert(`[${categoryNames[currentCategory]}] 문제 은행에 새 문제가 추가되었습니다! (현재 ${allBanks[currentCategory].length}문제 보유)`);
+      allBanks[currentCategory].push({ subject, level, source: "사용자 추가 문제", q, options, optionDefs, answer: ans, exp });
+      localStorage.setItem('cert_banks_v4', JSON.stringify(allBanks));
+      document.getElementById('pool-count').innerText = `보유: ${allBanks[currentCategory].length}문제`;
+      updateTotalInfo();
+      ['new-q', 'new-subject', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
+      alert("새 문제가 추가되었습니다!");
     }
 
-    // 오답노트 관리
-    function saveWrongNote(qObj, userSelectedIdx) {
-      const wrongData = {
+    function saveWrongNote(qObj, userIdx) {
+      const item = {
         ...qObj,
         catLabel: categoryNames[qObj.category || currentCategory],
-        userWrongText: qObj.options[userSelectedIdx],
-        userWrongDef: qObj.optionDefs ? qObj.optionDefs[userSelectedIdx] : "",
-        correctDef: qObj.optionDefs ? qObj.optionDefs[qObj.answer] : qObj.exp
+        userWrongText: qObj.options[userIdx],
+        userWrongDef: qObj.optionDefs[userIdx],
+        correctDef: qObj.optionDefs[qObj.answer]
       };
-
-      const existingIdx = wrongNotes.findIndex(item => item.q === qObj.q);
-      if (existingIdx !== -1) {
-        wrongNotes[existingIdx] = wrongData;
-      } else {
-        wrongNotes.unshift(wrongData);
-      }
-      localStorage.setItem('cert_wrong_v3', JSON.stringify(wrongNotes));
+      const idx = wrongNotes.findIndex(w => w.q === qObj.q);
+      if (idx !== -1) wrongNotes[idx] = item;
+      else wrongNotes.unshift(item);
+      localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
       renderWrongNotes();
     }
 
     function renderWrongNotes() {
       const listEl = document.getElementById('wrong-list');
       document.getElementById('wrong-badge').innerText = wrongNotes.length;
-
       if (wrongNotes.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-sub);">아직 틀린 문제가 없어요! 아주 잘하고 있어요 👍</div>`;
+        listEl.innerHTML = `<div style="text-align:center; padding:26px; color:var(--text-sub); font-size:0.88rem;">오답노트가 비어 있어요! 👍</div>`;
         return;
       }
-
-      listEl.innerHTML = '';
-      wrongNotes.forEach((item, idx) => {
-        const div = document.createElement('div');
-        div.className = 'wrong-card';
-        const wrongInfoHtml = item.userWrongText 
-          ? `<div class="wrong-user-choice">❌ 내가 고른 오답: <strong>${escapeHtml(item.userWrongText)}</strong> ${item.userWrongDef ? `— ${escapeHtml(item.userWrongDef)}` : ''}</div>`
-          : '';
-        const catBadge = item.catLabel ? `<span class="category-tag" style="margin-bottom:8px; display:inline-block;">${escapeHtml(item.catLabel)}</span>` : '';
-
-        div.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-            <div>
-              ${catBadge}
-              <div class="wrong-q">Q. ${escapeHtml(item.q)}</div>
+      listEl.innerHTML = wrongNotes.map((item, idx) => `
+        <div class="wrong-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div class="meta-badges" style="margin-bottom:6px;">
+              <span class="badge badge-subject">${escapeHtml(item.catLabel || '')} · ${escapeHtml(item.subject || '일반')}</span>
+              <span class="badge badge-source">${escapeHtml(item.source || '기출형 연습문제')}</span>
             </div>
-            <button class="btn btn-outline" onclick="deleteWrongNote(${idx})" style="padding:4px 8px; font-size:0.75rem; white-space:nowrap;">암기 완료 ✕</button>
+            <button class="btn btn-outline" onclick="deleteWrongNote(${idx})" style="min-height:30px; padding:2px 8px; font-size:0.72rem;">졸업 ✕</button>
           </div>
-          ${wrongInfoHtml}
-          <div class="wrong-ans">✅ 실제 정답: <strong>${escapeHtml(item.options[item.answer])}</strong> ${item.correctDef ? `— ${escapeHtml(item.correctDef)}` : ''}</div>
-          <div class="wrong-exp">💡 <strong>핵심 비교:</strong> ${escapeHtml(item.exp)}</div>
-        `;
-        listEl.appendChild(div);
-      });
+          <div class="wrong-q">Q. ${escapeHtml(item.q)}</div>
+          <div class="wrong-user-choice">❌ 내 오답: <strong>${escapeHtml(item.userWrongText || '')}</strong> — ${escapeHtml(item.userWrongDef || '')}</div>
+          <div class="wrong-ans">✅ 정답: <strong>${escapeHtml(item.options[item.answer])}</strong> — ${escapeHtml(item.correctDef || '')}</div>
+          <div class="wrong-exp">💡 ${escapeHtml(item.exp)}</div>
+        </div>
+      `).join('');
     }
 
     function deleteWrongNote(idx) {
       wrongNotes.splice(idx, 1);
-      localStorage.setItem('cert_wrong_v3', JSON.stringify(wrongNotes));
+      localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
       renderWrongNotes();
     }
 
     function clearWrongNotes() {
       if (wrongNotes.length === 0) return;
-      if (confirm("오답노트를 모두 비우시겠습니까?")) {
+      if (confirm("오답노트를 모두 비울까요?")) {
         wrongNotes = [];
-        localStorage.setItem('cert_wrong_v3', JSON.stringify(wrongNotes));
+        localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
         renderWrongNotes();
       }
     }
 
-    // 오답 다시 풀기 모드
     function startRetryMode() {
       if (wrongNotes.length === 0) {
-        alert("다시 풀 오답 문제가 없습니다! 먼저 퀴즈를 풀어보세요 😊");
+        alert("다시 풀 오답 문제가 없습니다!");
         return;
       }
-      retryList = shuffleArray(wrongNotes).map(qObj => shuffleQuestionOptions(qObj));
+      retryList = shuffleArray(wrongNotes).map(q => shuffleQuestionOptions(q));
       retryIdx = 0;
       document.getElementById('wrong-list-card').style.display = 'none';
       document.getElementById('retry-quiz-card').style.display = 'block';
@@ -1572,54 +1027,46 @@
       retryAnswered = false;
       document.getElementById('retry-next-btn').style.display = 'none';
       document.getElementById('retry-explanation-box').style.display = 'none';
-
       if (retryIdx >= retryList.length) {
-        document.getElementById('retry-progress').innerText = `복습 완료!`;
-        document.getElementById('retry-question-text').innerHTML = `🎉 오답노트 복습을 모두 마쳤습니다!<br><span style="font-size:0.9rem; color:var(--text-sub); font-weight:normal;">맞힌 문제는 오답노트에서 자동으로 졸업 처리되었습니다.</span>`;
-        document.getElementById('retry-options-container').innerHTML = `
-          <button class="btn btn-purple" onclick="exitRetryMode()" style="width:100%; padding:14px;">📋 오답노트 목록 확인하기</button>
-        `;
+        document.getElementById('retry-progress').innerText = '복습 완료!';
+        document.getElementById('retry-meta').innerHTML = '';
+        document.getElementById('retry-question-text').innerHTML = '🎉 오답 복습을 모두 마쳤습니다!';
+        document.getElementById('retry-options-container').innerHTML = `<button class="btn btn-purple" onclick="exitRetryMode()" style="width:100%;">오답노트 목록으로 돌아가기</button>`;
         return;
       }
-
-      const currentQ = retryList[retryIdx];
+      const q = retryList[retryIdx];
       document.getElementById('retry-progress').innerText = `오답 복습 ${retryIdx + 1} / ${retryList.length}`;
-      document.getElementById('retry-question-text').innerText = `Q. ${currentQ.q}`;
-
-      const optContainer = document.getElementById('retry-options-container');
-      optContainer.innerHTML = '';
-
-      currentQ.options.forEach((opt, i) => {
+      renderMetaBadges('retry-meta', q);
+      document.getElementById('retry-question-text').innerText = `Q. ${q.q}`;
+      const container = document.getElementById('retry-options-container');
+      container.innerHTML = '';
+      q.options.forEach((opt, i) => {
         const btn = document.createElement('button');
         btn.className = 'option-btn';
         btn.innerText = `${i + 1}. ${opt}`;
-        btn.onclick = () => checkRetryAnswer(i, btn, currentQ);
-        optContainer.appendChild(btn);
+        btn.onclick = () => checkRetryAnswer(i, btn, q);
+        container.appendChild(btn);
       });
     }
 
-    function checkRetryAnswer(selectedIdx, btnEl, currentQ) {
+    function checkRetryAnswer(selectedIdx, btnEl, q) {
       if (retryAnswered) return;
       retryAnswered = true;
-
-      const buttons = document.querySelectorAll('#retry-options-container .option-btn');
-      buttons.forEach(b => b.disabled = true);
-
-      const expBox = document.getElementById('retry-explanation-box');
-
-      if (selectedIdx === currentQ.answer) {
+      const btns = document.querySelectorAll('#retry-options-container .option-btn');
+      btns.forEach(b => b.disabled = true);
+      if (selectedIdx === q.answer) {
         btnEl.classList.add('correct');
-        wrongNotes = wrongNotes.filter(item => item.q !== currentQ.q);
-        localStorage.setItem('cert_wrong_v3', JSON.stringify(wrongNotes));
+        wrongNotes = wrongNotes.filter(w => w.q !== q.q);
+        localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
         document.getElementById('wrong-badge').innerText = wrongNotes.length;
       } else {
         btnEl.classList.add('wrong');
-        buttons[currentQ.answer].classList.add('correct');
-        saveWrongNote(currentQ, selectedIdx);
+        btns[q.answer].classList.add('correct');
+        saveWrongNote(q, selectedIdx);
       }
-
-      expBox.innerHTML = buildExplanationHtml(currentQ, selectedIdx, true);
-      expBox.style.display = 'block';
+      const exp = document.getElementById('retry-explanation-box');
+      exp.innerHTML = buildExplanationHtml(q, selectedIdx, true);
+      exp.style.display = 'block';
       document.getElementById('retry-next-btn').style.display = 'inline-block';
     }
 
@@ -1628,21 +1075,15 @@
       renderRetryQuestion();
     }
 
-    // AI 스터디 튜터 질의응답 기능
     function askAiCurrentQuestion() {
       if (currentIdx >= activeQuestions.length) return;
-      const currentQ = activeQuestions[currentIdx];
+      const q = activeQuestions[currentIdx];
       switchTab('ai');
-      const query = `"${currentQ.q}" 이 문제의 보기들 정의와 정답이 왜 "${currentQ.options[currentQ.answer]}"인지 비교해서 설명해줘!`;
-      addChatMessage(query, 'user');
+      addChatMessage(`"${q.q}" 보기별 정의와 정답 근거를 설명해줘.`, 'user');
       setTimeout(() => {
-        let defsSummary = currentQ.options.map((opt, idx) => 
-          `${idx === currentQ.answer ? '✅ [정답]' : '• [보기]'} **${opt}**: ${currentQ.optionDefs ? currentQ.optionDefs[idx] : ''}`
-        ).join('\n');
-
-        const reply = `📌 **문제 보기별 개념 완벽 비교입니다!**\n\n${defsSummary}\n\n💡 **핵심 정리:**\n${currentQ.exp}`;
-        addChatMessage(reply, 'ai');
-      }, 450);
+        const summary = q.options.map((o, i) => `${i === q.answer ? '✅ [정답]' : '• [보기]'} **${o}**: ${q.optionDefs[i]}`).join('\n');
+        addChatMessage(`📌 **[${q.subject} · ${q.source}] 해설입니다**\n\n${summary}\n\n💡 **핵심 정리:** ${q.exp}`, 'ai', true);
+      }, 350);
     }
 
     function sendQuickPrompt(text) {
@@ -1654,59 +1095,39 @@
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
       if (!text) return;
-
       addChatMessage(text, 'user');
       input.value = '';
-
-      setTimeout(() => {
-        const response = generateAiResponse(text);
-        addChatMessage(response, 'ai');
-      }, 450);
+      setTimeout(() => addChatMessage(generateAiResponse(text), 'ai', true), 350);
     }
 
-    function addChatMessage(text, sender) {
+    function addChatMessage(text, sender, showDisclaimer = false) {
       const box = document.getElementById('chat-messages');
       const div = document.createElement('div');
       div.className = 'msg ' + (sender === 'user' ? 'msg-user' : 'msg-ai');
-      div.innerHTML = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      let html = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      if (showDisclaimer) {
+        html += `<div class="ai-disclaimer">※ 출처: 앱 내 기출형 연습문제 지식베이스 / 중요한 법령·수치는 공식 교재 및 최신 출제기준과 대조해 주세요.</div>`;
+      }
+      div.innerHTML = html;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
 
-    // 전 종목 지원 스마트 AI 지식 베이스 응답 생성기
     function generateAiResponse(query) {
       const q = query.toLowerCase();
-
-      // 전체 카테고리 문제 은행에서 관련 개념 검색
-      let matchedQuestion = null;
-      Object.values(allBanks).forEach(bank => {
-        if (matchedQuestion) return;
-        matchedQuestion = bank.find(item => 
-          q.includes(item.q.slice(0, 8).toLowerCase()) || 
-          item.options.some(opt => q.length >= 2 && opt.toLowerCase().includes(q.replace(/[^a-z가-힣0-9]/g, '')))
-        );
-      });
-
-      if (q.includes('열역학') || q.includes('카르노') || q.includes('냉동') || q.includes('레이놀즈') || q.includes('캐비테이션')) {
-        return "🔧 **산업설비·공조냉동 핵심 요약!**\n\n• **카르노 사이클:** 등온 2개 + 단열 2개로 이루어진 이상적 열기관 사이클입니다.\n• **레이놀즈 수 (Re):** 관성력/점성력의 비로, 원관 내 Re ≤ 2,100이면 층류, Re ≥ 4,000이면 난류입니다.\n• **증기압축식 냉동 4대 장치:** 압축기 → 응축기 → 팽창밸브 → 증발기 순서!\n• **캐비테이션(공동현상):** 펌프 흡입측 압력이 증기압 이하로 낮아져 기포가 생겼다 터지며 소음과 침식을 유발하는 현상입니다.";
+      if (q.includes('카르노') || q.includes('열역학')) {
+        return "📚 **[관련 과목: 산업설비기사 · 열역학]**\n• **카르노 사이클:** 2개의 등온과정 + 2개의 단열과정으로 구성된 이상적 가역 사이클입니다.\n• **레이놀즈 수(Re):** 원관 내 약 2,100 이하 층류, 4,000 이상 난류로 판별합니다.";
       }
-      if (q.includes('옴') || q.includes('키르히호프') || q.includes('역률') || q.includes('콘덴서') || q.includes('누전')) {
-        return "⚡ **전기기능사 / 전기기사 핵심 공식 & 개념!**\n\n• **옴의 법칙:** `V = I × R` (전압 = 전류 × 저항)\n• **키르히호프 법칙:** 제1법칙(KCL)은 마디에 들어오고 나가는 전류의 합이 같음, 제2법칙(KVL)은 폐회로 내 전압의 합이 같음!\n• **역률 개선:** 유도성 부하로 뒤진 무효전력을 보상하기 위해 **전력용 콘덴서**를 병렬로 연결합니다.\n• **KEC 저압 기준:** 교류(AC) 1,000V 이하, 직류(DC) 1,500V 이하!";
+      if (q.includes('옴') || q.includes('kec') || q.includes('전선')) {
+        return "📚 **[관련 과목: 전기기능사 · 전기이론/설비]**\n• **옴의 법칙:** I = V / R\n• **KEC 전선 색상:** L1(갈), L2(흑), L3(회), 중성선 N(청), 보호도체 PE(녹황)\n• **KEC 저압 기준:** AC 1,000V 이하 / DC 1,500V 이하";
       }
-      if (q.includes('ram') || q.includes('rom') || q.includes('메모리') || q.includes('기본키') || q.includes('dns')) {
-        return "💻 **IT / 컴활 핵심 개념 정리!**\n\n• **RAM vs ROM:** RAM은 전원이 꺼지면 사라지는 휘발성 주기억장치, ROM은 지워지지 않는 비휘발성 메모리!\n• **기본키(PK):** 테이블의 행을 유일하게 식별하며 중복과 NULL 값을 가질 수 없는 대표 키입니다.\n• **DNS:** 영문 도메인 주소를 숫자로 된 IP 주소로 변환해 주는 전화번호부 시스템입니다.";
+      if (q.includes('코로나') || q.includes('페란티')) {
+        return "📚 **[관련 과목: 전기기사 · 전력공학]**\n• **코로나 현상:** 초고압 전선 표면 전위경도가 공기 절연내력을 넘어 생기는 국부 방전 (대책: 복도체 사용)\n• **페란티 현상:** 장거리 무부하·경부하 선로에서 수전단 전압이 송전단 전압보다 높아지는 현상";
       }
-      if (q.includes('한국사') || q.includes('훈민정음') || q.includes('이순신') || q.includes('화랑도') || q.includes('임시정부')) {
-        return "🏛️ **한국사 핵심 흐름 요약!**\n\n• **삼국시대:** 신라 진흥왕 때 개편된 **화랑도**가 삼국통일의 인재 양성소 역할을 했습니다.\n• **고려시대:** 몽골 침입기 강화도에서 제작된 **팔만대장경**은 현재 합천 해인사에 보관되어 있습니다.\n• **조선시대:** 세종대왕의 **훈민정음(1446)** 반포, 임진왜란 **이순신 장군의 한산도 대첩**, 정조 때 정약용이 거중기를 활용해 축조한 **수원 화성**이 단골 출제 포인트입니다!";
+      if (q.includes('ram') || q.includes('rom') || q.includes('기본키')) {
+        return "📚 **[관련 과목: 컴활·정보처리 · 컴퓨터일반/DB]**\n• **RAM vs ROM:** RAM은 휘발성, ROM은 비휘발성 메모리입니다.\n• **기본키(PK):** 행을 고유하게 식별하며 중복과 NULL 값을 허용하지 않습니다.";
       }
-      if (q.includes('공부법') || q.includes('합격') || q.includes('팁') || q.includes('어떻게')) {
-        return "🔥 **전공·기사 자격증 단기 합격 3단계 공식!**\n\n1️⃣ **기출문제 먼저 훑기:** 두꺼운 전공 서적을 처음부터 끝까지 읽으면 지치기 쉬워요. 먼저 기출 문제를 풀면서 어떤 공식과 용어가 자주 나오는지 출제 빈도를 파악하세요.\n2️⃣ **오답 vs 정답 정의 비교:** 틀렸을 때 내가 고른 보기가 왜 틀렸는지(다른 개념과 어떻게 다른지) 1:1로 비교해 두면 유사 문제에 강해집니다.\n3️⃣ **오답노트 졸업시키기:** [오답노트]에 모인 문제만 반복해서 다시 풀어 전부 졸업시켜 보세요!";
-      }
-      if (matchedQuestion) {
-        return `🔍 **관련 기출 개념을 찾았어요!**\n\n**문제:** ${matchedQuestion.q}\n**정답:** ${matchedQuestion.options[matchedQuestion.answer]}\n\n💡 **해설:** ${matchedQuestion.exp}`;
-      }
-
-      return `좋은 질문이에요! 😊 **"${query}"**에 대해 정리해 드릴게요.\n\n자격증 시험에서는 해당 개념의 **① 정의와 공식** 그리고 **② 비슷한 다른 용어와의 차이점**을 구분하는 문제가 자주 출제됩니다.\n\n궁금한 분야 키워드(예: \`열역학\`, \`레이놀즈 수\`, \`옴의 법칙\`, \`역률\`, \`RAM\`, \`한국사\`, \`공부법\`)를 입력해 주시면 핵심만 쏙쏙 뽑아 알려드릴게요!`;
+      return `좋은 질문이에요! 😊 **"${query}"**에 대해 정리할 때에는 **정의·공식·비교 개념** 3가지를 함께 확인하는 것이 좋습니다.\n키워드(예: \`카르노\`, \`KEC\`, \`코로나\`, \`RAM\`, \`기본키\`)를 입력해 주시면 관련 과목과 함께 핵심을 요약해 드릴게요!`;
     }
 
     function escapeHtml(text) {
@@ -1717,3 +1138,4 @@
   </script>
 </body>
 </html>
+
