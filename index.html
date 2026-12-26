@@ -474,7 +474,104 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-  </style>
+
+    /* 난이도 필터 */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-row label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .filter-row select {
+      width: auto;
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* 사용자 추가 문제 목록 */
+    .custom-list {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-list-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .custom-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .custom-item-q {
+      font-size: 0.86rem;
+      font-weight: 600;
+      word-break: keep-all;
+      margin-bottom: 4px;
+    }
+
+    .custom-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    .custom-item-meta strong { color: var(--accent-green); }
+    .custom-empty { font-size: 0.8rem; color: var(--text-sub); }
+
+    /* AI 채팅 인라인 코드 */
+    .msg code {
+      background: rgba(88, 166, 255, 0.14);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      color: var(--accent-blue);
+    }
+  
+.app-toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); background: #1f2937; color: #e6edf3;
+  border: 1px solid var(--accent-blue); padding: 10px 16px; border-radius: 10px;
+  font-size: 0.85rem; z-index: 9999; max-width: 90vw; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.app-toast.show { opacity: 1; }
+.app-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px;
+}
+.app-modal-backdrop.open { display: flex; }
+.app-modal {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; width: 100%; max-width: 340px;
+}
+.app-modal-msg { font-size: 0.92rem; margin-bottom: 16px; line-height: 1.5; word-break: keep-all; white-space: pre-wrap; }
+.app-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+body { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+</style>
 </head>
 <body>
   <div class="container">
@@ -513,8 +610,17 @@
       <div class="card">
         <div class="quiz-header">
           <span id="quiz-progress" style="font-weight:700; color:var(--text-main);">문제 1 / 1</span>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span id="quiz-score" style="color:var(--accent-green); font-weight:700;">점수: 0</span>
+            <div class="filter-row">
+              <label for="level-filter">난이도</label>
+              <select id="level-filter" onchange="changeLevelFilter(this.value)">
+                <option value="전체">전체</option>
+                <option value="기초">기초</option>
+                <option value="표준">표준</option>
+                <option value="심화">심화</option>
+              </select>
+            </div>
             <button class="btn btn-outline" onclick="generateNewQuizSession(true)" style="min-height:34px; padding:4px 10px; font-size:0.78rem;">🔀 다시 섞기</button>
           </div>
         </div>
@@ -564,6 +670,7 @@
           </div>
           <button class="btn btn-green" onclick="addCustomQuestion()">현재 자격증 문제 은행에 추가</button>
         </div>
+        <div id="custom-list" class="custom-list"></div>
       </div>
     </div>
 
@@ -618,6 +725,7 @@
             <button class="chip-btn" onclick="sendQuickPrompt('옴의 법칙과 KEC 전선 색상 알려줘')">⚡ 전기기능사 기초</button>
             <button class="chip-btn" onclick="sendQuickPrompt('코로나 현상과 페란티 현상 비교해줘')">🔌 전기기사 심화</button>
             <button class="chip-btn" onclick="sendQuickPrompt('RAM과 ROM, 기본키 개념 비교해줘')">💻 컴활·정처기</button>
+            <button class="chip-btn" onclick="sendQuickPrompt('한국사 핵심 정리해줘')">🏛️ 한국사 핵심</button>
           </div>
           <div class="chat-input-box">
             <input type="text" id="chat-input" placeholder="질문을 입력하세요..." onkeypress="if(event.key==='Enter') sendChat()">
@@ -629,6 +737,29 @@
   </div>
 
   <script>
+
+function showToast(msg) {
+  const el = document.getElementById('app-toast');
+  if (!el) return;
+  el.innerText = String(msg || '');
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function showConfirmModal(msg, onConfirm) {
+  const bd = document.getElementById('app-confirm-backdrop');
+  const m = document.getElementById('app-confirm-msg');
+  const okBtn = document.getElementById('app-confirm-ok');
+  const cancelBtn = document.getElementById('app-confirm-cancel');
+  if (!bd || !m || !okBtn || !cancelBtn) { onConfirm(); return; }
+  m.innerText = String(msg || '');
+  bd.classList.add('open');
+  const close = () => bd.classList.remove('open');
+  okBtn.onclick = () => { close(); onConfirm(); };
+  cancelBtn.onclick = close;
+  bd.onclick = (e) => { if (e.target === bd) close(); };
+}
+
     const categoryNames = {
       facility: "🔧 산업설비기사",
       elec_tech: "⚡ 전기기능사",
@@ -693,16 +824,219 @@
       ]
     };
 
-    let allBanks = JSON.parse(localStorage.getItem('cert_banks_v4')) || defaultQuestionBanks;
-    let currentCategory = localStorage.getItem('cert_cat_v4') || 'facility';
-    let wrongNotes = JSON.parse(localStorage.getItem('cert_wrong_v4')) || [];
+    // ===== 저장소 키 =====
+    const CUSTOM_BANK_KEY = 'cert_custom_banks_v5';   // 사용자 추가 문제 전용
+    const LEGACY_BANK_KEY = 'cert_banks_v4';          // 구버전 통합 저장소 (마이그레이션용)
+    const CATEGORY_KEY = 'cert_cat_v4';
+    const WRONG_NOTES_KEY = 'cert_wrong_v4';
+    const LEVEL_FILTER_KEY = 'cert_level_filter_v5';
+    const LEVELS = ['전체', '기초', '표준', '심화'];
+    const SAFE_ID_RE = /^(?:custom|base|legacy)_[A-Za-z0-9_-]+$/;
+
+    // ===== 안전한 localStorage 헬퍼 (깨진 값·용량 초과·권한 오류에도 앱이 멈추지 않음) =====
+    function safeGetItem(key, fallback = null) {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : value;
+      } catch (e) {
+        console.warn('[storage] 읽기 실패:', key, e);
+        return fallback;
+      }
+    }
+
+    function safeSetItem(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        console.warn('[storage] 쓰기 실패:', key, e);
+        return false;
+      }
+    }
+
+    function safeGetJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const parsed = JSON.parse(raw);
+        return (parsed === null || parsed === undefined) ? fallback : parsed;
+      } catch (e) {
+        console.warn('[storage] JSON 파싱 실패:', key, e);
+        return fallback;
+      }
+    }
+
+    function safeSetJSON(key, value) {
+      try {
+        return safeSetItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.warn('[storage] JSON 직렬화 실패:', key, e);
+        return false;
+      }
+    }
+
+    // ===== 고유 id / 해시 =====
+    function hashString(str) {
+      let h = 5381;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function makeCustomId() {
+      return `custom_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function isSafeId(id) {
+      return typeof id === 'string' && SAFE_ID_RE.test(id);
+    }
+
+    // 기본 문제: 질문 해시 기반의 안정적인 고정 id 부여 (순서가 바뀌어도 유지)
+    const defaultBanksWithIds = {};
+    Object.keys(defaultQuestionBanks).forEach(catKey => {
+      defaultBanksWithIds[catKey] = defaultQuestionBanks[catKey].map((item, idx) => ({
+        ...item,
+        id: isSafeId(item.id) ? item.id : `base_${catKey}_${hashString(catKey + '|' + item.q)}`
+      }));
+    });
+
+    function sanitizeCustomQuestion(q) {
+      if (!q || typeof q !== 'object') return null;
+      if (!q.q || !Array.isArray(q.options) || q.options.length < 2) return null;
+      const answer = Number.isInteger(q.answer) ? q.answer : parseInt(q.answer, 10);
+      if (!Number.isInteger(answer) || answer < 0 || answer >= q.options.length) return null;
+      const options = q.options.map(o => String(o));
+      const optionDefs = (Array.isArray(q.optionDefs) && q.optionDefs.length === options.length)
+        ? q.optionDefs.map(d => String(d))
+        : options.map(() => '문제 조건과 일치하지 않는 보기입니다.');
+      return {
+        ...q,
+        id: isSafeId(q.id) ? q.id : makeCustomId(),
+        subject: q.subject || '사용자 과목',
+        level: LEVELS.includes(q.level) && q.level !== '전체' ? q.level : '표준',
+        source: '사용자 추가 문제',
+        q: String(q.q),
+        options,
+        optionDefs,
+        answer,
+        exp: q.exp || '직접 추가한 문제의 해설입니다.'
+      };
+    }
+
+    function migrateLegacyCustomBanks() {
+      const migrated = {};
+      Object.keys(defaultQuestionBanks).forEach(catKey => { migrated[catKey] = []; });
+      const legacy = safeGetJSON(LEGACY_BANK_KEY, null);
+      let count = 0;
+      if (legacy && typeof legacy === 'object' && !Array.isArray(legacy)) {
+        Object.keys(legacy).forEach(catKey => {
+          if (!Array.isArray(legacy[catKey])) return;
+          if (!migrated[catKey]) migrated[catKey] = [];
+          legacy[catKey].forEach(item => {
+            if (!item || item.source !== '사용자 추가 문제') return;
+            const clean = sanitizeCustomQuestion(item);
+            if (clean) {
+              migrated[catKey].push(clean);
+              count++;
+            }
+          });
+        });
+      }
+      safeSetJSON(CUSTOM_BANK_KEY, migrated);
+      if (count > 0) {
+        console.info(`[migration] 구버전 저장소에서 사용자 추가 문제 ${count}개를 '${CUSTOM_BANK_KEY}'로 옮겼습니다.`);
+      }
+      return migrated;
+    }
+
+    function loadCustomBanks() {
+      let rawText = null;
+      try {
+        rawText = localStorage.getItem(CUSTOM_BANK_KEY);
+      } catch (e) {
+        console.warn('[storage] 읽기 실패:', CUSTOM_BANK_KEY, e);
+        return migrateLegacyCustomBanks();
+      }
+      if (rawText !== null) {
+        // 키가 이미 있는데 파싱이 깨졌다면 원본을 덮어쓰지 않고 이번 세션은 빈 목록으로 동작
+        const parsed = safeGetJSON(CUSTOM_BANK_KEY, null);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+        const cleaned = {};
+        Object.keys(defaultQuestionBanks).forEach(catKey => {
+          const arr = Array.isArray(parsed[catKey]) ? parsed[catKey] : [];
+          cleaned[catKey] = arr.map(sanitizeCustomQuestion).filter(Boolean);
+        });
+        return cleaned;
+      }
+      // 최초 1회: 구버전 cert_banks_v4에 섞여 있던 '사용자 추가 문제'만 자동 마이그레이션
+      return migrateLegacyCustomBanks();
+    }
+
+    function normalizeWrongNote(item) {
+      if (!item || typeof item !== 'object' || !item.q) return null;
+      const options = Array.isArray(item.options) ? item.options.map(String) : [];
+      const answer = Number.isInteger(item.answer) ? item.answer : parseInt(item.answer, 10);
+      if (options.length < 2 || !Number.isInteger(answer) || answer < 0 || answer >= options.length) return null;
+      const optionDefs = (Array.isArray(item.optionDefs) && item.optionDefs.length === options.length)
+        ? item.optionDefs.map(String)
+        : options.map(() => '문제 조건과 일치하지 않는 보기입니다.');
+      return {
+        ...item,
+        id: isSafeId(item.id) ? item.id : `legacy_${hashString(item.q)}`,
+        options,
+        optionDefs,
+        answer,
+        exp: item.exp || ''
+      };
+    }
+
+    function loadWrongNotes() {
+      const raw = safeGetJSON(WRONG_NOTES_KEY, []);
+      if (!Array.isArray(raw)) return [];
+      return raw.map(normalizeWrongNote).filter(Boolean);
+    }
+
+    let customBanks = loadCustomBanks();
+
+    function getMergedBank(catKey) {
+      const defaults = defaultBanksWithIds[catKey] || [];
+      const customs = Array.isArray(customBanks[catKey]) ? customBanks[catKey] : [];
+      return [...defaults, ...customs];
+    }
+
+    function getFilteredBank(catKey, level = levelFilter) {
+      const merged = getMergedBank(catKey);
+      if (!level || level === '전체') return merged;
+      return merged.filter(q => (q.level || '표준') === level);
+    }
+
+    function getAllMergedBanks() {
+      const all = {};
+      Object.keys(defaultQuestionBanks).forEach(catKey => { all[catKey] = getMergedBank(catKey); });
+      Object.keys(customBanks).forEach(catKey => {
+        if (!all[catKey]) all[catKey] = Array.isArray(customBanks[catKey]) ? customBanks[catKey] : [];
+      });
+      return all;
+    }
+
+    function saveCustomBanks() {
+      return safeSetJSON(CUSTOM_BANK_KEY, customBanks);
+    }
+
+    const storedCategory = safeGetItem(CATEGORY_KEY, 'facility');
+    let currentCategory = defaultQuestionBanks[storedCategory] ? storedCategory : 'facility';
+    const storedLevelFilter = safeGetItem(LEVEL_FILTER_KEY, '전체');
+    let levelFilter = LEVELS.includes(storedLevelFilter) ? storedLevelFilter : '전체';
+    let wrongNotes = loadWrongNotes();
 
     let activeQuestions = [];
     let currentIdx = 0;
     let score = 0;
     let answered = false;
     let quizStartTime = 0;
-    let sessionResults = []; // { q, subject, isCorrect }
+    let sessionResults = []; // { id, q, subject, isCorrect }
 
     let retryList = [];
     let retryIdx = 0;
@@ -731,34 +1065,63 @@
     }
 
     function updateTotalInfo() {
-      const total = Object.values(allBanks).reduce((sum, arr) => sum + arr.length, 0);
-      document.getElementById('total-bank-info').innerText = `전체 ${total}문제 수록`;
+      const total = Object.values(getAllMergedBanks()).reduce((sum, arr) => sum + arr.length, 0);
+      const el = document.getElementById('total-bank-info');
+      if (el) el.innerText = `전체 ${total}문제 수록`;
+    }
+
+    function updatePoolCount() {
+      const el = document.getElementById('pool-count');
+      if (!el) return;
+      const allCount = getMergedBank(currentCategory).length;
+      const customCount = Array.isArray(customBanks[currentCategory]) ? customBanks[currentCategory].length : 0;
+      if (levelFilter === '전체') {
+        el.innerText = `보유: ${allCount}문제 (사용자 추가 ${customCount}개)`;
+      } else {
+        const shownCount = getFilteredBank(currentCategory).length;
+        el.innerText = `보유: ${allCount}문제 · ${levelFilter} ${shownCount}문제 (사용자 추가 ${customCount}개)`;
+      }
     }
 
     function selectCategory(catKey) {
+      if (!defaultQuestionBanks[catKey]) catKey = 'facility';
       currentCategory = catKey;
-      localStorage.setItem('cert_cat_v4', catKey);
+      safeSetItem(CATEGORY_KEY, catKey);
       document.querySelectorAll('.cert-cat-btn').forEach(b => b.classList.remove('selected'));
       const btn = document.getElementById('cat-btn-' + catKey);
       if (btn) btn.classList.add('selected');
+      renderCustomQuestionList();
+      generateNewQuizSession(false);
+    }
+
+    function changeLevelFilter(value) {
+      levelFilter = LEVELS.includes(value) ? value : '전체';
+      safeSetItem(LEVEL_FILTER_KEY, levelFilter);
+      const sel = document.getElementById('level-filter');
+      if (sel) sel.value = levelFilter;
       generateNewQuizSession(false);
     }
 
     function generateNewQuizSession(showAlert = false) {
-      const bank = allBanks[currentCategory] || [];
+      const bank = getFilteredBank(currentCategory);
       activeQuestions = shuffleArray(bank).map(q => shuffleQuestionOptions({ ...q, category: currentCategory }));
       currentIdx = 0;
       score = 0;
       sessionResults = [];
       quizStartTime = Date.now();
-      document.getElementById('pool-count').innerText = `보유: ${bank.length}문제`;
+      updatePoolCount();
       document.getElementById('btn-ask-ai').style.display = 'inline-block';
       updateTotalInfo();
       renderQuestion();
-      if (showAlert) alert(`[${categoryNames[currentCategory]}] 문제를 새로 섞었습니다.`);
+      if (showAlert) {
+        const suffix = levelFilter === '전체' ? '' : ` · ${levelFilter}`;
+        showToast(`[${categoryNames[currentCategory]}]${suffix} 문제를 새로 섞었습니다.`);
+      }
     }
 
     window.onload = function() {
+      const sel = document.getElementById('level-filter');
+      if (sel) sel.value = levelFilter;
       selectCategory(currentCategory);
       renderWrongNotes();
     };
@@ -820,6 +1183,20 @@
       answered = false;
       document.getElementById('next-btn').style.display = 'none';
       document.getElementById('explanation-box').style.display = 'none';
+      document.getElementById('quiz-score').innerText = `점수: ${score}`;
+
+      // 난이도 필터 결과가 0개인 경우 안내
+      if (activeQuestions.length === 0) {
+        document.getElementById('quiz-progress').innerText = '문제 0 / 0';
+        document.getElementById('question-meta').innerHTML = '';
+        document.getElementById('question-text').innerHTML = `
+          <div style="font-size:0.95rem; font-weight:700; margin-bottom:6px;">😶 ${escapeHtml(categoryNames[currentCategory])} · ‘${escapeHtml(levelFilter)}’ 난이도의 문제가 없습니다.</div>
+          <div style="font-size:0.84rem; color:var(--text-sub);">난이도를 ‘전체’로 바꾸거나, 아래 ‘나만의 연습문제 추가’에서 ${escapeHtml(levelFilter)} 난이도 문제를 직접 등록해 보세요.</div>
+        `;
+        document.getElementById('options-container').innerHTML = '';
+        document.getElementById('btn-ask-ai').style.display = 'none';
+        return;
+      }
 
       if (currentIdx >= activeQuestions.length) {
         renderReport();
@@ -851,7 +1228,7 @@
       buttons.forEach(b => b.disabled = true);
 
       const isCorrect = selectedIdx === currentQ.answer;
-      sessionResults.push({ q: currentQ.q, subject: currentQ.subject || '일반', isCorrect });
+      sessionResults.push({ id: currentQ.id, q: currentQ.q, subject: currentQ.subject || '일반', isCorrect });
 
       if (isCorrect) {
         btnEl.classList.add('correct');
@@ -879,7 +1256,9 @@
       const elapsedSec = Math.max(1, Math.round((Date.now() - quizStartTime) / 1000));
       const min = Math.floor(elapsedSec / 60);
       const sec = elapsedSec % 60;
-      const accuracy = Math.round((score / activeQuestions.length) * 100);
+      const accuracy = activeQuestions.length > 0 ? Math.round((score / activeQuestions.length) * 100) : 0;
+      const wrongCount = sessionResults.filter(r => !r.isCorrect).length; // 이번 세션 오답 수
+      const canReviewWrong = wrongCount > 0 && wrongNotes.length > 0;
 
       // 과목별 통계
       const subjStats = {};
@@ -920,7 +1299,9 @@
 
       document.getElementById('options-container').innerHTML = `
         <button class="btn btn-primary" onclick="generateNewQuizSession(false)" style="width:100%;">🔀 같은 분야 다시 풀기</button>
-        <button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%;">🚨 틀린 문제 오답노트 복습하기</button>
+        ${canReviewWrong
+          ? `<button class="btn btn-purple" onclick="switchTab('wrong'); startRetryMode();" style="width:100%;">🚨 틀린 문제 오답노트 복습하기 (오답노트 ${wrongNotes.length}개)</button>`
+          : `<div style="width:100%; text-align:center; font-size:0.82rem; color:var(--text-sub); padding:8px 4px;">${wrongCount === 0 ? '🎉 이번 세션에는 틀린 문제가 없어 오답 복습이 필요 없습니다.' : '오답노트가 비어 있어 복습할 문제가 없습니다.'}</div>`}
       `;
     }
 
@@ -936,34 +1317,112 @@
       const exp = document.getElementById('new-exp').value.trim() || '직접 추가한 문제의 해설입니다.';
 
       if (!q || !o1 || !o2 || !o3 || !o4) {
-        alert("문제와 보기 4개를 모두 입력해 주세요!");
+        showToast("문제와 보기 4개를 모두 입력해 주세요!");
         return;
       }
 
       const options = [o1, o2, o3, o4];
       const optionDefs = options.map((opt, idx) => idx === ans ? `정답입니다. ${exp}` : `'${opt}'은(는) 문제 조건과 다른 오답입니다.`);
 
-      allBanks[currentCategory].push({ subject, level, source: "사용자 추가 문제", q, options, optionDefs, answer: ans, exp });
-      localStorage.setItem('cert_banks_v4', JSON.stringify(allBanks));
-      document.getElementById('pool-count').innerText = `보유: ${allBanks[currentCategory].length}문제`;
+      const newQuestion = sanitizeCustomQuestion({
+        id: makeCustomId(),
+        subject,
+        level,
+        source: "사용자 추가 문제",
+        q,
+        options,
+        optionDefs,
+        answer: ans,
+        exp
+      });
+      if (!newQuestion) {
+        showToast("문제 형식이 올바르지 않아 추가하지 못했습니다.");
+        return;
+      }
+
+      if (!Array.isArray(customBanks[currentCategory])) customBanks[currentCategory] = [];
+      customBanks[currentCategory].push(newQuestion);
+      if (!saveCustomBanks()) {
+        showToast("브라우저 저장에 실패했습니다. 이번 화면에서는 사용할 수 있지만 새로고침하면 사라질 수 있습니다.");
+      }
+      updatePoolCount();
       updateTotalInfo();
+      renderCustomQuestionList();
       ['new-q', 'new-subject', 'new-opt1', 'new-opt2', 'new-opt3', 'new-opt4', 'new-exp'].forEach(id => document.getElementById(id).value = '');
-      alert("새 문제가 추가되었습니다!");
+      showToast("새 문제가 추가되었습니다! 아래 목록에서 확인·삭제할 수 있습니다.");
+    }
+
+    // 현재 자격증에 사용자가 추가한 문제 목록 (제목·과목·난이도·정답 + 삭제 버튼)
+    function renderCustomQuestionList() {
+      const el = document.getElementById('custom-list');
+      if (!el) return;
+      const list = Array.isArray(customBanks[currentCategory]) ? customBanks[currentCategory] : [];
+      const title = `📋 ${escapeHtml(categoryNames[currentCategory] || '')} 내가 추가한 문제`;
+      if (list.length === 0) {
+        el.innerHTML = `<div class="custom-list-title">${title}</div><div class="custom-empty">아직 추가한 문제가 없습니다.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <div class="custom-list-title">${title} (${list.length}개)</div>
+        ${list.map(item => `
+          <div class="custom-item">
+            <div>
+              <div class="custom-item-q">${escapeHtml(item.q)}</div>
+              <div class="custom-item-meta">${escapeHtml(item.subject || '사용자 과목')} · ${escapeHtml(item.level || '표준')} · 정답: <strong>${escapeHtml(item.options[item.answer])}</strong></div>
+            </div>
+            <button class="btn btn-red" onclick="deleteCustomQuestion('${item.id}')" style="min-height:30px; padding:2px 8px; font-size:0.72rem; white-space:nowrap;">삭제</button>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function deleteCustomQuestion(id) {
+      const list = Array.isArray(customBanks[currentCategory]) ? customBanks[currentCategory] : [];
+      const idx = list.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      showConfirmModal(`이 사용자 추가 문제를 삭제할까요?\n\n"${list[idx].q}"`, () => {
+        list.splice(idx, 1);
+        customBanks[currentCategory] = list;
+        if (!saveCustomBanks()) {
+          showToast("브라우저 저장에 실패했습니다. 삭제 내용이 새로고침 후 유지되지 않을 수 있습니다.");
+        }
+        renderCustomQuestionList();
+        updatePoolCount();
+        updateTotalInfo();
+        if (activeQuestions.some(q => q.id === id)) {
+          generateNewQuizSession(false);
+        }
+      });
+    }
+
+    function saveWrongNotes() {
+      return safeSetJSON(WRONG_NOTES_KEY, wrongNotes);
     }
 
     function saveWrongNote(qObj, userIdx) {
       const item = {
         ...qObj,
+        id: isSafeId(qObj.id) ? qObj.id : `legacy_${hashString(qObj.q || '')}`,
         catLabel: categoryNames[qObj.category || currentCategory],
         userWrongText: qObj.options[userIdx],
         userWrongDef: qObj.optionDefs[userIdx],
         correctDef: qObj.optionDefs[qObj.answer]
       };
-      const idx = wrongNotes.findIndex(w => w.q === qObj.q);
+      // 1순위: 고유 id로 기존 오답 항목 갱신, 2순위(구버전 호환): 문제 텍스트로 매칭
+      let idx = wrongNotes.findIndex(w => w.id === item.id);
+      if (idx === -1) idx = wrongNotes.findIndex(w => w.q === item.q);
       if (idx !== -1) wrongNotes[idx] = item;
       else wrongNotes.unshift(item);
-      localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
+      saveWrongNotes();
       renderWrongNotes();
+    }
+
+    function removeWrongNote(qObj) {
+      const before = wrongNotes.length;
+      wrongNotes = wrongNotes.filter(w => w.id !== qObj.id && w.q !== qObj.q);
+      if (wrongNotes.length !== before) saveWrongNotes();
+      const badge = document.getElementById('wrong-badge');
+      if (badge) badge.innerText = wrongNotes.length;
     }
 
     function renderWrongNotes() {
@@ -991,23 +1450,24 @@
     }
 
     function deleteWrongNote(idx) {
+      if (idx < 0 || idx >= wrongNotes.length) return;
       wrongNotes.splice(idx, 1);
-      localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
+      saveWrongNotes();
       renderWrongNotes();
     }
 
     function clearWrongNotes() {
       if (wrongNotes.length === 0) return;
-      if (confirm("오답노트를 모두 비울까요?")) {
+      showConfirmModal("오답노트를 모두 비울까요?", () => {
         wrongNotes = [];
-        localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
+        saveWrongNotes();
         renderWrongNotes();
-      }
+      });
     }
 
     function startRetryMode() {
       if (wrongNotes.length === 0) {
-        alert("다시 풀 오답 문제가 없습니다!");
+        showToast("다시 풀 오답 문제가 없습니다!");
         return;
       }
       retryList = shuffleArray(wrongNotes).map(q => shuffleQuestionOptions(q));
@@ -1028,9 +1488,13 @@
       document.getElementById('retry-next-btn').style.display = 'none';
       document.getElementById('retry-explanation-box').style.display = 'none';
       if (retryIdx >= retryList.length) {
+        const finishedCount = retryList.length;
+        retryList = [];
+        retryIdx = 0;
+        renderWrongNotes(); // 졸업 처리된 오답노트 목록·배지 갱신
         document.getElementById('retry-progress').innerText = '복습 완료!';
         document.getElementById('retry-meta').innerHTML = '';
-        document.getElementById('retry-question-text').innerHTML = '🎉 오답 복습을 모두 마쳤습니다!';
+        document.getElementById('retry-question-text').innerHTML = `🎉 오답 복습을 모두 마쳤습니다!<br><span style="font-size:0.84rem; color:var(--text-sub);">복습 ${finishedCount}문제 · 남은 오답노트 ${wrongNotes.length}개</span>`;
         document.getElementById('retry-options-container').innerHTML = `<button class="btn btn-purple" onclick="exitRetryMode()" style="width:100%;">오답노트 목록으로 돌아가기</button>`;
         return;
       }
@@ -1056,9 +1520,8 @@
       btns.forEach(b => b.disabled = true);
       if (selectedIdx === q.answer) {
         btnEl.classList.add('correct');
-        wrongNotes = wrongNotes.filter(w => w.q !== q.q);
-        localStorage.setItem('cert_wrong_v4', JSON.stringify(wrongNotes));
-        document.getElementById('wrong-badge').innerText = wrongNotes.length;
+        removeWrongNote(q); // id 기준 졸업 (구버전 항목은 문제 텍스트 fallback)
+        renderWrongNotes();
       } else {
         btnEl.classList.add('wrong');
         btns[q.answer].classList.add('correct');
@@ -1104,7 +1567,9 @@
       const box = document.getElementById('chat-messages');
       const div = document.createElement('div');
       div.className = 'msg ' + (sender === 'user' ? 'msg-user' : 'msg-ai');
-      let html = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      let html = escapeHtml(text)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       if (showDisclaimer) {
         html += `<div class="ai-disclaimer">※ 출처: 앱 내 기출형 연습문제 지식베이스 / 중요한 법령·수치는 공식 교재 및 최신 출제기준과 대조해 주세요.</div>`;
       }
@@ -1127,14 +1592,30 @@
       if (q.includes('ram') || q.includes('rom') || q.includes('기본키')) {
         return "📚 **[관련 과목: 컴활·정보처리 · 컴퓨터일반/DB]**\n• **RAM vs ROM:** RAM은 휘발성, ROM은 비휘발성 메모리입니다.\n• **기본키(PK):** 행을 고유하게 식별하며 중복과 NULL 값을 허용하지 않습니다.";
       }
-      return `좋은 질문이에요! 😊 **"${query}"**에 대해 정리할 때에는 **정의·공식·비교 개념** 3가지를 함께 확인하는 것이 좋습니다.\n키워드(예: \`카르노\`, \`KEC\`, \`코로나\`, \`RAM\`, \`기본키\`)를 입력해 주시면 관련 과목과 함께 핵심을 요약해 드릴게요!`;
+      if (q.includes('한국사') || q.includes('고조선') || q.includes('홍익인간') || q.includes('화랑도') || q.includes('광종') || q.includes('강화도') || q.includes('임시정부') || q.includes('4·19') || q.includes('4.19') || q.includes('4-19') || q.includes('419')) {
+        return "📚 **[관련 과목: 한국사능력검정 · 전근대~근현대사]**\n• **고조선:** 단군왕검이 건국, 건국 이념은 **홍익인간**(널리 인간 세상을 이롭게).\n• **화랑도:** 신라 진흥왕 때 개편, 세속오계로 청소년을 수련시켜 삼국통일의 인재를 양성.\n• **광종(고려):** **노비안검법**과 **과거제**로 왕권 강화.\n• **강화도 조약(1876):** 운요호 사건을 계기로 일본과 맺은 최초의 근대적 불평등 조약.\n• **대한민국 임시정부(1919):** 3·1 운동 이후 상하이에서 수립된 최초의 민주공화제 정부.\n• **4·19 혁명(1960):** 3·15 부정선거에 항거해 이승만 하야를 이끌어낸 민주 혁명.";
+      }
+      return `좋은 질문이에요! 😊 **"${query}"**에 대해 정리할 때에는 **정의·공식·비교 개념** 3가지를 함께 확인하는 것이 좋습니다.\n키워드(예: \`카르노\`, \`KEC\`, \`코로나\`, \`RAM\`, \`기본키\`, \`한국사\`)를 입력해 주시면 관련 과목과 함께 핵심을 요약해 드릴게요!`;
     }
 
     function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
       const div = document.createElement('div');
-      div.innerText = text;
+      div.textContent = String(text);
       return div.innerHTML;
     }
   </script>
+
+<div id="app-toast" class="app-toast" role="status" aria-live="polite"></div>
+<div id="app-confirm-backdrop" class="app-modal-backdrop" role="dialog" aria-modal="true">
+  <div class="app-modal">
+    <div id="app-confirm-msg" class="app-modal-msg"></div>
+    <div class="app-modal-actions">
+      <button type="button" class="btn btn-outline" id="app-confirm-cancel">취소</button>
+      <button type="button" class="btn btn-red" id="app-confirm-ok">확인</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
